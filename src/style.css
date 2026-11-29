@@ -433,15 +433,13 @@ body {
   top: 3px;
 }
 
-.app-header__save {
-  background: var(--color-primary);
-  border: none;
-  border-radius: 16px;
-  font-size: 15px;
-  font-weight: bold;
-  color: #ffffff;
-  cursor: pointer;
-  padding: 6px 16px;
+/* S4はヘッダーの子要素が戻るボタンのみで左右非対称になるため、
+   タイトルを絶対配置にして常に画面中央に来るようにする */
+#screen-item-form .app-header__title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .item-form__icon-preview-wrap {
@@ -522,15 +520,33 @@ body {
   font-weight: bold;
 }
 
+.item-form__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.item-form__save-btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
 .item-form__delete {
-  width: 100%;
-  padding: 12px;
-  margin-top: 12px;
+  flex: 1;
+  padding: 14px;
   border: 1px solid var(--color-danger-border);
   border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-danger);
   font-size: 15px;
+  font-weight: bold;
   cursor: pointer;
 }
 
