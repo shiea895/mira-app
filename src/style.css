@@ -83,6 +83,62 @@ body {
   min-height: 100vh;
 }
 
+/* S2ホーム画面: ヘッダーの下にカテゴリタブ＋追加/編集ボタンを固定表示する2段目の帯。
+   画像やアイテムカードがこの帯の下に隠れるよう、app-mainの上余白を広げて対応する */
+.home-toolbar {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  right: 0;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: 12px 16px;
+  z-index: 10;
+}
+
+#screen-home .app-main {
+  padding-top: 192px;
+}
+
+.home-toolbar__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.home-toolbar__btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.home-toolbar__btn--secondary {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.home-toolbar__btn--secondary.is-active {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.edit-mode-hint {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--color-primary);
+}
+
 /* 下部ナビゲーション */
 .bottom-nav {
   position: fixed;
@@ -141,7 +197,7 @@ body {
 .category-tabs {
   display: flex;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -176,12 +232,7 @@ body {
   flex-direction: column;
   align-items: center;
   min-width: 0; /* グリッドの既定min-widthのせいで、文字を大きくすると枠がはみ出すのを防ぐ */
-  cursor: pointer;
   user-select: none;
-}
-
-.item-tile:active .item-tile__icon {
-  transform: scale(0.96);
 }
 
 .item-tile__icon {
@@ -215,28 +266,31 @@ body {
 .item-tile__icon-wrap {
   position: relative;
   width: 100%;
+  cursor: pointer;
 }
 
-.item-tile__edit-btn {
+.item-tile__icon-wrap:active .item-tile__icon {
+  transform: scale(0.96);
+}
+
+/* カテゴリバッジは画像の左上に、画像からはみ出さないように収める */
+.item-tile__category-badge {
   position: absolute;
-  top: -10px;
-  right: -10px;
-  width: 40px;
-  height: 40px;
-  display: flex;
+  top: 6px;
+  left: 6px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-primary);
-  font-size: 24px;
-  cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: bold;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .item-tile__name {
-  margin-top: 14px; /* 画像右下のメモボタンと重ならないよう、編集ボタンの時より広めに確保 */
+  margin-top: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -249,6 +303,11 @@ body {
   font-size: 17px;
   line-height: 1.3;
   text-align: center;
+  cursor: pointer;
+}
+
+.item-tile__name:active {
+  background: var(--color-primary-soft);
 }
 
 .item-tile__name-text {
@@ -258,52 +317,10 @@ body {
   white-space: nowrap;
 }
 
-.item-tile__memo-btn {
-  position: absolute;
-  bottom: -10px;
-  right: -10px;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: #e0a233;
-  font-size: 24px;
-  cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-}
-
-.item-tile__category-badge {
+.item-tile__memo-indicator {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 23px;
-  height: 23px;
-  border-radius: 5px;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-/* フローティングアクションボタン（S2ホーム画面） */
-.fab {
-  position: fixed;
-  right: 20px;
-  bottom: calc(64px + 20px);
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: none;
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: 26px;
-  line-height: 1;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  cursor: pointer;
-  z-index: 11;
+  font-size: 16px;
+  color: #e0a233;
 }
 
 /* 画面切り替え: hidden属性が付いた画面は非表示 */

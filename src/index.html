@@ -24,12 +24,24 @@
       </span>
     </header>
 
-    <main class="app-main">
+    <div class="home-toolbar">
       <div id="category-tabs" class="category-tabs"></div>
+      <div class="home-toolbar__actions">
+        <button id="add-item-btn" class="home-toolbar__btn" type="button">
+          <span class="material-symbols-rounded">add</span>
+          追加
+        </button>
+        <button id="edit-mode-btn" class="home-toolbar__btn home-toolbar__btn--secondary" type="button">
+          <span class="material-symbols-rounded">edit</span>
+          編集
+        </button>
+      </div>
+    </div>
+
+    <main class="app-main">
+      <p id="edit-mode-hint" class="edit-mode-hint" hidden>編集したいアイテムをタップしてください</p>
       <div id="item-list" class="item-list"></div>
     </main>
-
-    <button id="fab-add-item" class="fab" type="button" aria-label="アイテムを追加">＋</button>
 
     <nav class="bottom-nav">
       <button class="bottom-nav__item is-active" type="button" data-screen="screen-home">

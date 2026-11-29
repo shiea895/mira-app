@@ -155,47 +155,41 @@ function setIconVisual(el, { iconUrl, name }) {
   }
 }
 
+// 編集モード中は、画像・アイテム名カードのどちらをタップしても
+// 在庫切替/メモ表示ではなく編集画面を開く。1件編集画面を開いた時点で自動的に抜ける。
+let isEditMode = false;
+
+function setEditMode(value) {
+  isEditMode = value;
+  document.getElementById("edit-mode-btn").classList.toggle("is-active", isEditMode);
+  document.getElementById("edit-mode-hint").hidden = !isEditMode;
+}
+
+// 編集モード中は引数のアクション(在庫切替/メモ表示)の代わりに編集画面を開く共通処理
+function handleTileZoneClick(item, normalAction) {
+  if (isEditMode) {
+    setEditMode(false);
+    openItemForm(item);
+    return;
+  }
+  normalAction();
+}
+
 function renderItemTile(item) {
   const tile = document.createElement("div");
   tile.className = "item-tile";
-  tile.addEventListener("click", () => toggleItemStatus(item));
 
   const iconWrap = document.createElement("div");
   iconWrap.className = "item-tile__icon-wrap";
+  iconWrap.addEventListener("click", () => {
+    handleTileZoneClick(item, () => toggleItemStatus(item));
+  });
 
   const icon = document.createElement("div");
   icon.className =
     "item-tile__icon" +
     (item.status === "need_to_buy" ? " item-tile__icon--out-of-stock" : "");
   setIconVisual(icon, item);
-
-  const editButton = document.createElement("button");
-  editButton.type = "button";
-  editButton.className = "item-tile__edit-btn material-symbols-rounded";
-  editButton.setAttribute("aria-label", `${item.name}を編集`);
-  editButton.textContent = "edit";
-  editButton.addEventListener("click", (event) => {
-    event.stopPropagation();
-    openItemForm(item);
-  });
-
-  iconWrap.append(icon, editButton);
-
-  if (item.memo) {
-    const memoButton = document.createElement("button");
-    memoButton.type = "button";
-    memoButton.className = "item-tile__memo-btn material-symbols-rounded";
-    memoButton.textContent = "sticky_note_2";
-    memoButton.setAttribute("aria-label", `${item.name}のメモを見る`);
-    memoButton.addEventListener("click", (event) => {
-      event.stopPropagation();
-      openMemoModal(item.name, item.memo);
-    });
-    iconWrap.appendChild(memoButton);
-  }
-
-  const name = document.createElement("div");
-  name.className = "item-tile__name";
 
   const categoryBadge = getCategoryBadge(item.category);
   const badge = document.createElement("span");
@@ -204,12 +198,29 @@ function renderItemTile(item) {
   badge.style.color = categoryBadge.color;
   badge.textContent = categoryBadge.label;
 
+  iconWrap.append(icon, badge);
+
+  const name = document.createElement("div");
+  name.className = "item-tile__name";
+  name.addEventListener("click", () => {
+    handleTileZoneClick(item, () => {
+      if (item.memo) openMemoModal(item.name, item.memo);
+    });
+  });
+
   const nameText = document.createElement("span");
   nameText.className = "item-tile__name-text";
   nameText.textContent = item.name;
   nameText.title = item.name; // 省略表示時に長押し/ホバーで全文を確認できるように
 
-  name.append(badge, nameText);
+  name.appendChild(nameText);
+
+  if (item.memo) {
+    const memoIndicator = document.createElement("span");
+    memoIndicator.className = "item-tile__memo-indicator material-symbols-rounded";
+    memoIndicator.textContent = "sticky_note_2";
+    name.appendChild(memoIndicator);
+  }
 
   tile.append(iconWrap, name);
   return tile;
@@ -342,6 +353,10 @@ function showScreen(screenId) {
 }
 
 function navigateTo(screenId) {
+  if (screenId !== "screen-home" && isEditMode) {
+    setEditMode(false);
+  }
+
   showScreen(screenId);
   document.querySelectorAll(".bottom-nav__item[data-screen]").forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.screen === screenId);
@@ -561,7 +576,8 @@ function confirmDeleteItem() {
   renderItemList(getFilteredItems());
 }
 
-document.getElementById("fab-add-item").addEventListener("click", () => openItemForm());
+document.getElementById("add-item-btn").addEventListener("click", () => openItemForm());
+document.getElementById("edit-mode-btn").addEventListener("click", () => setEditMode(!isEditMode));
 document.getElementById("item-form-cancel").addEventListener("click", closeItemForm);
 document.getElementById("item-form-save").addEventListener("click", saveItemForm);
 document.getElementById("item-form-delete").addEventListener("click", deleteItemForm);
