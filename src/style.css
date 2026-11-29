@@ -72,6 +72,10 @@ body {
   top: 3px;
 }
 
+#screen-shopping .app-header__title-icon {
+  transform: scaleX(-1);
+}
+
 .app-header__count {
   font-size: 13px;
   color: var(--color-text-soft);
