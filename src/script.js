@@ -51,37 +51,6 @@ function generateItemId() {
 let items = loadItems();
 saveItems(); // 初回起動時はDEFAULT_ITEMSをそのまま保存データとして確定させる
 
-// アイコン使い回し用の履歴（ステップ13）
-const ICON_HISTORY_STORAGE_KEY = "mira-app:icon-history";
-const ICON_HISTORY_MAX = 24;
-
-function loadIconHistory() {
-  try {
-    const raw = localStorage.getItem(ICON_HISTORY_STORAGE_KEY);
-    if (raw) {
-      return JSON.parse(raw);
-    }
-  } catch (error) {
-    console.error("アイコン履歴の読み込みに失敗しました", error);
-  }
-  return [];
-}
-
-function saveIconHistory() {
-  safeLocalStorageSet(ICON_HISTORY_STORAGE_KEY, JSON.stringify(iconHistory));
-}
-
-// 選択されたアイコンを履歴の先頭に追加する(既にあれば先頭へ移動するだけ)
-function addIconToHistory(url) {
-  if (!url) return;
-  iconHistory = iconHistory.filter((entry) => entry.url !== url);
-  iconHistory.unshift({ id: generateItemId(), url, createdAt: Date.now() });
-  iconHistory = iconHistory.slice(0, ICON_HISTORY_MAX);
-  saveIconHistory();
-}
-
-let iconHistory = loadIconHistory();
-
 // カテゴリ（固定3種。アプリ内での追加・編集はできない）
 // パステル配色: 淡い背景(bg) + 同系色の濃いめ文字(color)の組み合わせ
 const CATEGORIES = [
@@ -92,8 +61,9 @@ const CATEGORIES = [
 // 万一、過去に存在したカテゴリ名などCATEGORIESに無い値が付いたアイテムがあった場合のフォールバック表示
 const DEFAULT_CATEGORY_BADGE = { label: "他", bg: "#eceaf0", color: "#8a8296" };
 
-// 旧バージョン(カテゴリ管理機能)で使っていたデータが残っていれば削除する
+// 旧バージョン(カテゴリ管理機能・アイコン使い回し履歴)で使っていたデータが残っていれば削除する
 localStorage.removeItem("mira-app:categories");
+localStorage.removeItem("mira-app:icon-history");
 
 function getCategoryBadge(categoryName) {
   const category = CATEGORIES.find((c) => c.name === categoryName);
@@ -612,7 +582,6 @@ let iconPickerTempUrl = null;
 function openIconPicker() {
   iconPickerTempUrl = formState.iconUrl;
   renderIconPickerPreview();
-  renderIconHistoryGrid();
   showScreen("screen-icon-picker");
 }
 
@@ -622,15 +591,8 @@ function closeIconPicker() {
 
 function confirmIconPicker() {
   formState.iconUrl = iconPickerTempUrl;
-  addIconToHistory(iconPickerTempUrl);
   updateItemFormIconPreview();
   closeIconPicker();
-}
-
-function selectIconFromHistory(url) {
-  iconPickerTempUrl = url;
-  renderIconPickerPreview();
-  renderIconHistoryGrid();
 }
 
 function renderIconPickerPreview() {
@@ -699,34 +661,3 @@ document.getElementById("icon-picker-file-btn").addEventListener("click", () => 
 });
 document.getElementById("icon-picker-camera-input").addEventListener("change", handleIconFileSelected);
 document.getElementById("icon-picker-file-input").addEventListener("change", handleIconFileSelected);
-
-// ステップ13: 一度選んだアイコンを履歴から再選択できるようにする
-function renderIconHistoryGrid() {
-  const container = document.getElementById("icon-picker-history-grid");
-  container.innerHTML = "";
-
-  if (iconHistory.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "icon-picker__history-empty";
-    empty.textContent = "まだ登録済みのアイコンはありません";
-    container.appendChild(empty);
-    return;
-  }
-
-  for (const entry of iconHistory) {
-    const item = document.createElement("button");
-    item.type = "button";
-    item.className =
-      "icon-picker__history-item" +
-      (entry.url === iconPickerTempUrl ? " is-selected" : "");
-    item.setAttribute("aria-label", "登録済みアイコンを選択");
-
-    const img = document.createElement("img");
-    img.src = entry.url;
-    img.alt = "";
-    item.appendChild(img);
-
-    item.addEventListener("click", () => selectIconFromHistory(entry.url));
-    container.appendChild(item);
-  }
-}

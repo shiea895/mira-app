@@ -89,7 +89,6 @@
         <img src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Back%20arrow/Color/back_arrow_color.svg" alt="">
       </button>
       <span class="app-header__title">アイコンを選択</span>
-      <button id="icon-picker-confirm" class="app-header__save" type="button">決定</button>
     </header>
 
     <main class="app-main">
@@ -106,14 +105,10 @@
           <span class="material-symbols-rounded icon-picker__action-icon">photo_library</span>
           写真から選択
         </button>
+        <button id="icon-picker-confirm" class="icon-picker__confirm-btn" type="button">決定</button>
       </div>
       <input id="icon-picker-camera-input" type="file" accept="image/*" capture="environment" hidden>
       <input id="icon-picker-file-input" type="file" accept="image/*" hidden>
-
-      <div class="icon-picker__history">
-        <span class="item-form__label">登録済みアイコンから選ぶ</span>
-        <div id="icon-picker-history-grid" class="icon-picker__history-grid"></div>
-      </div>
     </main>
   </section>
 
