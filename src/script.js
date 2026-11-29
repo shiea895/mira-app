@@ -582,7 +582,10 @@ function confirmDeleteItem() {
   renderItemList(getFilteredItems());
 }
 
-document.getElementById("add-item-btn").addEventListener("click", () => openItemForm());
+document.getElementById("add-item-btn").addEventListener("click", () => {
+  if (isEditMode) setEditMode(false);
+  openItemForm();
+});
 document.getElementById("edit-mode-btn").addEventListener("click", () => setEditMode(!isEditMode));
 document.getElementById("item-form-cancel").addEventListener("click", closeItemForm);
 document.getElementById("item-form-save").addEventListener("click", saveItemForm);
