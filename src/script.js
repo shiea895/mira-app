@@ -163,6 +163,12 @@ function setEditMode(value) {
   isEditMode = value;
   document.getElementById("edit-mode-btn").classList.toggle("is-active", isEditMode);
   document.getElementById("edit-mode-hint").hidden = !isEditMode;
+
+  const icon = document.getElementById("edit-mode-btn-icon");
+  const label = document.getElementById("edit-mode-btn-label");
+  icon.textContent = isEditMode ? "undo" : "edit";
+  icon.classList.toggle("home-toolbar__icon--bold", isEditMode);
+  label.textContent = isEditMode ? "倉庫に戻る" : "編集";
 }
 
 // 編集モード中は引数のアクション(在庫切替/メモ表示)の代わりに編集画面を開く共通処理

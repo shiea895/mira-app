@@ -193,6 +193,15 @@ body {
     "opsz" 24;
 }
 
+/* 編集モード中の「倉庫に戻る」アイコン(undo)だけ太く表示する */
+.home-toolbar__icon--bold {
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 700,
+    "GRAD" 25,
+    "opsz" 24;
+}
+
 /* カテゴリタブ（S2ホーム画面） */
 .category-tabs {
   display: flex;
