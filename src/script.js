@@ -158,17 +158,46 @@ function setIconVisual(el, { iconUrl, name }) {
 // 編集モード中は、画像・アイテム名カードのどちらをタップしても
 // 在庫切替/メモ表示ではなく編集画面を開く。1件編集画面を開いた時点で自動的に抜ける。
 let isEditMode = false;
+let editModeToastTimer = null;
+
+// 案内トーストをふわっと表示し、3秒後に自動でフェードアウトさせる
+function showEditModeToast() {
+  const toast = document.getElementById("edit-mode-toast");
+  clearTimeout(editModeToastTimer);
+  toast.hidden = false;
+  void toast.offsetWidth; // 直前にhiddenを解除した直後でもtransitionが発火するよう強制的に再描画させる
+  toast.classList.add("is-visible");
+
+  editModeToastTimer = setTimeout(() => {
+    toast.classList.remove("is-visible");
+    setTimeout(() => {
+      toast.hidden = true;
+    }, 250); // フェードアウトのtransition(0.25s)が終わってから非表示にする
+  }, 3000);
+}
+
+function hideEditModeToast() {
+  clearTimeout(editModeToastTimer);
+  const toast = document.getElementById("edit-mode-toast");
+  toast.classList.remove("is-visible");
+  toast.hidden = true;
+}
 
 function setEditMode(value) {
   isEditMode = value;
   document.getElementById("edit-mode-btn").classList.toggle("is-active", isEditMode);
-  document.getElementById("edit-mode-hint").hidden = !isEditMode;
 
   const icon = document.getElementById("edit-mode-btn-icon");
   const label = document.getElementById("edit-mode-btn-label");
   icon.textContent = isEditMode ? "undo" : "edit";
   icon.classList.toggle("home-toolbar__icon--bold", isEditMode);
   label.textContent = isEditMode ? "倉庫に戻る" : "編集";
+
+  if (isEditMode) {
+    showEditModeToast();
+  } else {
+    hideEditModeToast();
+  }
 }
 
 // 編集モード中は引数のアクション(在庫切替/メモ表示)の代わりに編集画面を開く共通処理

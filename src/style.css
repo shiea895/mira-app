@@ -131,12 +131,29 @@ body {
   color: #ffffff;
 }
 
-.edit-mode-hint {
-  margin: 0 0 12px;
-  text-align: center;
+/* 編集モード中の案内トースト: 固定ヘッダー帯のすぐ下にふわっと表示し、数秒で自動的に消える */
+.edit-mode-toast {
+  position: fixed;
+  top: 192px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  background: var(--color-primary);
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 24px;
   font-size: 14px;
   font-weight: bold;
-  color: var(--color-primary);
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.edit-mode-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 /* 下部ナビゲーション */
