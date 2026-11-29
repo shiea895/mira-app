@@ -48,6 +48,15 @@ body {
   align-items: center;
 }
 
+/* S5はヘッダーの子要素が戻るボタンのみで左右非対称になるため、
+   タイトルを絶対配置にして常に画面中央に来るようにする */
+#screen-icon-picker .app-header__title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
 /* アプリ名・画面タイトルは特徴的な丸ゴシック系フォントで統一する */
 #screen-home .app-header__title,
 #screen-shopping .app-header__title {
