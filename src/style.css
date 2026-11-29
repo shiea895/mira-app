@@ -200,8 +200,7 @@ body {
 
 /* 在庫切れ（要購入）はモノクロ表示にして一目で分かるようにする */
 .item-tile__icon--out-of-stock {
-  filter: grayscale(100%) brightness(0.7);
-  opacity: 0.85;
+  filter: grayscale(100%) brightness(0.45);
 }
 
 .item-tile__icon-wrap {
@@ -410,11 +409,17 @@ body {
 .app-header__back {
   background: none;
   border: none;
-  font-size: 24px;
-  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   padding: 4px 8px;
   margin-left: -8px;
+}
+
+.app-header__back img {
+  width: 28px;
+  height: 28px;
 }
 
 .app-header__save {
