@@ -106,7 +106,8 @@ body {
 
 .home-toolbar__actions {
   display: flex;
-  gap: 10px;
+  gap: 20px;
+  margin: 0 16px;
 }
 
 .home-toolbar__btn {
