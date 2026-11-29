@@ -200,8 +200,8 @@ body {
 
 /* 在庫切れ（要購入）はモノクロ表示にして一目で分かるようにする */
 .item-tile__icon--out-of-stock {
-  filter: grayscale(100%);
-  opacity: 0.7;
+  filter: grayscale(100%) brightness(0.7);
+  opacity: 0.85;
 }
 
 .item-tile__icon-wrap {
@@ -410,7 +410,8 @@ body {
 .app-header__back {
   background: none;
   border: none;
-  font-size: 20px;
+  font-size: 24px;
+  color: var(--color-text);
   cursor: pointer;
   padding: 4px 8px;
   margin-left: -8px;
