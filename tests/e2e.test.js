@@ -1,5 +1,5 @@
 // 家族共有版(Firebase連携)のE2Eテスト。
-// 実行前提: `npm run emulators` でAuth/Firestore/Storage/Hostingエミュレータが起動していること。
+// 実行前提: `npm run emulators` でAuth/Firestore/Hostingエミュレータが起動していること。
 // 実行方法: npm run test:e2e
 const { chromium } = require("playwright");
 const path = require("path");
@@ -90,14 +90,14 @@ async function main() {
   }, { timeout: 10000 });
   ok("追加したアイテムがホーム画面に表示される", true);
 
-  const uploadedIconIsHttpUrl = await pageA.evaluate(() => {
+  const iconIsDataUrl = await pageA.evaluate(() => {
     const tile = [...document.querySelectorAll(".item-tile")].find((t) =>
       t.querySelector(".item-tile__name-text").textContent === "テストアイテム1"
     );
     const img = tile.querySelector(".item-tile__icon img");
-    return img ? img.src.startsWith("http://127.0.0.1:9199/") : false;
+    return img ? img.src.startsWith("data:image/jpeg") : false;
   });
-  ok("アイコン画像がFirebase Storage(エミュレータ)のURLとして表示される", uploadedIconIsHttpUrl);
+  ok("アイコン画像が圧縮済みdata URLとしてFirestoreに保存・表示される", iconIsDataUrl);
 
   // 招待コードをS7(家族・設定画面)から取得
   await pageA.click('#screen-home .bottom-nav__item[data-screen="screen-family"]');

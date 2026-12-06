@@ -1,4 +1,4 @@
-import { auth, db, storage, googleProvider } from "./firebase-init.js";
+import { auth, db, googleProvider } from "./firebase-init.js";
 import {
   signInWithRedirect,
   getRedirectResult,
@@ -22,12 +22,6 @@ import {
   arrayUnion,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import {
-  ref as storageRef,
-  uploadBytes,
-  getDownloadURL,
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
-
 console.log("わが家の倉庫: 読み込み完了");
 
 // 個人利用版(ログイン導入前)で使っていたlocalStorageのキー。
@@ -560,19 +554,6 @@ function renderItemFormStatusChips() {
   }
 }
 
-// data:URLのアイコン(撮影・選択直後)だけFirebase Storageへアップロードし、ダウンロードURLに差し替える。
-// 既にアップロード済み(https:URL)やnullの場合はそのまま返す。
-async function uploadIconIfNeeded(iconUrl) {
-  if (!iconUrl || !iconUrl.startsWith("data:")) {
-    return iconUrl || null;
-  }
-  const blob = await (await fetch(iconUrl)).blob();
-  const fileId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-  const fileRef = storageRef(storage, `families/${currentFamilyId}/icons/${fileId}.jpg`);
-  await uploadBytes(fileRef, blob, { contentType: "image/jpeg" });
-  return getDownloadURL(fileRef);
-}
-
 async function saveItemForm() {
   const name = formState.name.trim();
   if (!name && !formState.iconUrl) {
@@ -581,13 +562,13 @@ async function saveItemForm() {
   }
 
   try {
-    const iconUrl = await uploadIconIfNeeded(formState.iconUrl);
+    // アイコンは圧縮済みのdata URL(またはnull)のまま、Firestoreのドキュメントに直接保存する
     const data = {
       name,
       category: formState.category,
       status: formState.status,
       memo: formState.memo,
-      iconUrl,
+      iconUrl: formState.iconUrl || null,
       updatedAt: serverTimestamp(),
       updatedBy: currentUser.uid,
     };
@@ -690,8 +671,9 @@ function loadImageElement(src) {
   });
 }
 
-// 撮影直後の写真は数MBになることがあるため、Storageへのアップロード前に
-// 正方形・小サイズへ縮小してからJPEG圧縮し、通信量・保存容量を抑える。
+// 撮影直後の写真は数MBになることがあり、そのままではFirestoreのドキュメント
+// サイズ上限(1MiB)をすぐに超えてしまうため、正方形・小サイズへ縮小してから
+// JPEG圧縮し、data URLとしてFirestoreへ直接保存できるサイズに抑える。
 const ICON_MAX_SIZE = 200;
 const ICON_JPEG_QUALITY = 0.7;
 
@@ -800,14 +782,13 @@ async function migrateLegacyItemsIfAny(familyId) {
 
   const batch = writeBatch(db);
   for (const legacyItem of legacyItems) {
-    const iconUrl = await uploadIconIfNeeded(legacyItem.iconUrl || null);
     const itemRef = doc(collection(db, "families", familyId, "items"));
     batch.set(itemRef, {
       name: legacyItem.name || "",
       category: legacyItem.category || CATEGORIES[0].name,
       status: legacyItem.status === "need_to_buy" ? "need_to_buy" : "in_stock",
       memo: legacyItem.memo || "",
-      iconUrl,
+      iconUrl: legacyItem.iconUrl || null,
       updatedAt: serverTimestamp(),
       updatedBy: currentUser.uid,
     });

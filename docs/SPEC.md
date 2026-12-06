@@ -1,6 +1,6 @@
 # わが家の倉庫 仕様書（第3版）
 
-> **第3版での変更点**：第5章で想定していた「家族共有版」（Firebase Authentication + Cloud Firestore + Firebase Storage + Firebase Hosting）を実装した。S1（ログイン/家族グループ選択）・S7（家族・設定）が追加され、データ保存先は`localStorage`からFirestoreへ移行している。個人利用版で廃止していたS6（カテゴリ管理）は家族共有版でも復活させず、カテゴリは固定3種のままとした（詳細は[5. 家族共有版（実装済み）](#5-家族共有版実装済み)を参照）。
+> **第3版での変更点**：第5章で想定していた「家族共有版」（Firebase Authentication + Cloud Firestore + Firebase Hosting）を実装した。S1（ログイン/家族グループ選択）・S7（家族・設定）が追加され、データ保存先は`localStorage`からFirestoreへ移行している。アイコン画像はFirebase Storageを使わず、圧縮済みのdata URL（Base64）をそのままFirestoreドキュメントに保存する方式とした（無料のSparkプランで運用するため）。個人利用版で廃止していたS6（カテゴリ管理）は家族共有版でも復活させず、カテゴリは固定3種のままとした（詳細は[5. 家族共有版（実装済み）](#5-家族共有版実装済み)を参照）。
 >
 > **第2版での変更点（経緯として残す）**：開発初期は「個人利用」に範囲を絞り、家族共有は後から追加できる形で将来対応としていた。データの保存先（`localStorage`）を後でクラウド（Firestore）に差し替えやすいよう、保存処理を関数単位で分離して実装していたことが、今回のFirestore移行を比較的小さな変更で行えた理由になっている。
 
@@ -185,13 +185,13 @@
 
 ### フロントエンド
 - **HTML / CSS / JavaScript**（フレームワーク無し）で実装。ビルド不要の静的サイトのまま
-- Firebase SDK（Authentication / Firestore / Storage）はCDN配信のES Modulesとして`<script type="module">`から読み込む（npm/バンドラー無し）
+- Firebase SDK（Authentication / Firestore）はCDN配信のES Modulesとして`<script type="module">`から読み込む（npm/バンドラー無し）
 - モバイル利用が前提のため、レスポンシブ対応（CSS Flexbox / Grid、スマホファーストのブレークポイント）
 
 ### データ保存
 - **Cloud Firestore**：アイテムデータを家族グループ単位で保存し、`onSnapshot`でリアルタイム同期する
 - **Firebase Authentication**：Googleログイン
-- **Firebase Storage**：アイコン画像（撮影・選択後に200px/JPEG品質0.7へ圧縮してからアップロード）
+- アイコン画像：撮影・選択後に200px/JPEG品質0.7へ圧縮し、Base64のdata URLとしてそのままFirestoreドキュメントのフィールドに保存する（Firebase Storageは使わず、無料のSparkプランで運用できるようにしている）
 - カテゴリは固定3種のままコードに直書きし、Firestoreでの管理対象にはしていない（S6は非搭載）
 - 旧個人利用版の`localStorage["mira-app:items"]`は、家族グループを新規作成した直後にだけ一度読み込み、Firestoreへ一括移行する（移行後は参照しない）
 
@@ -202,21 +202,19 @@ families/{familyId}
 
 families/{familyId}/items/{itemId}
   name, category("食品"|"日用品"|"その他"), status("in_stock"|"need_to_buy"),
-  memo, iconUrl(Storageのダウンロード URL or null), updatedAt, updatedBy
+  memo, iconUrl(圧縮済みdata URL文字列 or null), updatedAt, updatedBy
 
 inviteCodes/{code}
   familyId   // 招待コード→familyIdの引き当て専用。参加希望者がfamilyの中身を覗かずに済むよう別コレクションに分離
 ```
 
-Firebase Storage: `families/{familyId}/icons/{file}.jpg`
-
 ### セキュリティルール
-- `firestore.rules`・`storage.rules`で、「ログイン済みで、かつそのfamilyのmemberUidsに含まれる人だけが読み書きできる」ことをサーバー側で強制する
+- `firestore.rules`で、「ログイン済みで、かつそのfamilyのmemberUidsに含まれる人だけが読み書きできる」ことをサーバー側で強制する
 - 既存メンバーが`memberUids`を直接書き換えることはできず、新規参加は招待コード経由（自分自身をconcatで追加する形のみ）に限定している
 - `@firebase/rules-unit-testing`による自動テスト（`tests/rules.test.js`）で、正規メンバーのアクセスは許可され、非メンバー・未ログインのアクセスは全て拒否されることを検証済み
 
 ### 開発・テスト環境
-- `npm run emulators`でFirebase Local Emulator Suite（Auth/Firestore/Storage/Hosting）をローカル起動できる
+- `npm run emulators`でFirebase Local Emulator Suite（Auth/Firestore/Hosting）をローカル起動できる
 - `npm run test:rules`：セキュリティルールの許可/拒否を検証する自動テスト
 - `npm run test:e2e`：Playwrightによるログイン〜家族作成/参加〜アイテムCRUD〜複数端末間リアルタイム同期のE2Eテスト
 - これらはすべて開発専用の依存関係（`package.json`の`devDependencies`）であり、本番で配信されるアプリ本体はビルド不要の静的ファイルのまま
@@ -233,7 +231,7 @@ Firebase Storage: `families/{familyId}/icons/{file}.jpg`
 - S7 家族・設定画面
 
 ### 個人利用版からの移行
-- 家族グループを新規作成した直後にだけ、端末の`localStorage`にある個人利用版のデータを読み込み、Firestoreへバッチ書き込みする（`migrateLegacyItemsIfAny`）。アイコン画像(data URL)もこのタイミングでFirebase Storageへアップロードし、ダウンロードURLに差し替える
+- 家族グループを新規作成した直後にだけ、端末の`localStorage`にある個人利用版のデータを読み込み、Firestoreへバッチ書き込みする（`migrateLegacyItemsIfAny`）。アイコン画像(data URL)はそのままFirestoreの`iconUrl`フィールドへ保存する
 - 招待コードで既存の家族グループに参加する場合は、個人端末のデータは移行しない（共有データを不用意に上書きしないため）
 
 ---

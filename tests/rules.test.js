@@ -36,11 +36,6 @@ async function main() {
       host: "127.0.0.1",
       port: 8080,
     },
-    storage: {
-      rules: fs.readFileSync(path.join(__dirname, "..", "storage.rules"), "utf8"),
-      host: "127.0.0.1",
-      port: 9199,
-    },
   });
 
   await testEnv.clearFirestore();
@@ -221,33 +216,6 @@ async function main() {
   await check(
     "familyのメンバーは招待コードを作成できる",
     assertSucceeds(ownerDb.collection("inviteCodes").doc("OWNERCODE1").set({ familyId: FAMILY_ID }))
-  );
-
-  // --- Storage: families/{familyId}/icons/{file} ---
-  const iconPath = `families/${FAMILY_ID}/icons/test-icon.jpg`;
-  const tinyJpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]); // 中身は最小限のダミーJPEGバイト列で十分
-
-  await check(
-    "メンバーはそのfamilyのアイコン画像をアップロードできる",
-    assertSucceeds(
-      testEnv.authenticatedContext(MEMBER_UID).storage().ref(iconPath).put(tinyJpeg, { contentType: "image/jpeg" })
-    )
-  );
-  await check(
-    "非メンバーはそのfamilyのアイコン画像をアップロードできない",
-    assertFails(
-      testEnv
-        .authenticatedContext(TRUE_OUTSIDER_UID)
-        .storage()
-        .ref(iconPath)
-        .put(tinyJpeg, { contentType: "image/jpeg" })
-    )
-  );
-  await check(
-    "未ログインはアイコン画像をアップロードできない",
-    assertFails(
-      testEnv.unauthenticatedContext().storage().ref(iconPath).put(tinyJpeg, { contentType: "image/jpeg" })
-    )
   );
 
   await testEnv.cleanup();

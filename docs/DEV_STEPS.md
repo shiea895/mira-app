@@ -85,7 +85,7 @@
 - **ホスティングはFirebase Hostingへ移行**：当初のGitHub Pagesから切り替えた（F-9）
 
 F-1: Firebaseプロジェクトの作成とSDK導入 ✅
-- やったこと: Firebase SDK（CDN配信のES Modules）を導入し、`src/firebase-init.js`で初期化。`npm run emulators`でローカルのFirebase Local Emulator Suite（Auth/Firestore/Storage/Hosting）を起動できるようにした（`firebase.json`/`.firebaserc`/`firestore.rules`/`storage.rules`）。実際のFirebaseプロジェクト作成・本番設定値の投入はユーザー側の作業として引き続き必要。
+- やったこと: Firebase SDK（CDN配信のES Modules）を導入し、`src/firebase-init.js`で初期化。`npm run emulators`でローカルのFirebase Local Emulator Suite（Auth/Firestore/Hosting）を起動できるようにした（`firebase.json`/`.firebaserc`/`firestore.rules`）。実際のFirebaseプロジェクト作成・本番設定値の投入はユーザー側の作業として引き続き必要。
 
 F-2: S1ログイン画面とFirebase Authenticationの実装 ✅
 - やったこと: S1にGoogleログインボタンを実装。`onAuthStateChanged`を起点に、未ログイン時はS1、ログイン済みならS2へ自動遷移する`initApp()`を実装した。
@@ -99,8 +99,8 @@ F-4: アイテムデータのFirestore移行 ✅
 F-5: リアルタイム同期の実装 ✅
 - やったこと: Firestoreの`onSnapshot`で、他のメンバーが更新したデータが即座にS2・S3に反映されるようにした。Playwrightで2つの別ブラウザコンテキスト（＝別端末相当）を使い、追加・在庫切替・削除のそれぞれがリロード無しで相互反映されることを自動テストで確認済み（`tests/e2e.test.js`）。
 
-F-6: Firebase Storageへのアイコン画像アップロード ✅
-- やったこと: アイテム保存時、data URL形式のアイコンをFirebase StorageにアップロードしてダウンロードURLに差し替える処理(`uploadIconIfNeeded`)を実装。個人利用版からの移行アイテムの画像もあわせてアップロードする。
+F-6: アイコン画像の保存方式(Base64 data URL) ✅
+- やったこと: 無料のSparkプラン（クレジットカード登録不要）で運用するため、Firebase Storageは使わず、既存の圧縮処理（200px/JPEG品質0.7）で作ったdata URLをそのままFirestoreの`iconUrl`フィールドに保存する方式にした。個人利用版からの移行アイテムの画像も同様にdata URLのまま移行する。
 
 F-7: S7家族・設定画面の実装 ✅
 - やったこと: 家族グループ名・招待コード表示、メンバー一覧、ログアウトボタンを実装。カテゴリ管理への導線は、S6を復活させない方針のため設けていない。
