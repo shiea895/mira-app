@@ -11,8 +11,45 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- S1: ログイン / 家族グループ選択画面 -->
+  <section id="screen-login" class="screen">
+    <div class="login-screen">
+      <img
+        class="login-screen__logo"
+        src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/House/Color/house_color.svg"
+        alt=""
+      >
+      <h1 class="login-screen__title">わが家の倉庫</h1>
+
+      <div id="login-signin-view">
+        <p class="login-screen__lead">Googleアカウントでログインしてください</p>
+        <button id="login-google-btn" class="login-screen__google-btn" type="button">Googleでログイン</button>
+      </div>
+
+      <div id="login-family-view" hidden>
+        <p class="login-screen__lead">家族グループを作成するか、招待コードで参加してください</p>
+
+        <div class="login-screen__card">
+          <h2 class="login-screen__card-title">グループを作成</h2>
+          <input id="family-create-name" class="item-form__input" type="text" placeholder="例：〇〇家">
+          <button id="family-create-btn" class="home-toolbar__btn" type="button">作成する</button>
+        </div>
+
+        <div class="login-screen__card">
+          <h2 class="login-screen__card-title">招待コードで参加</h2>
+          <input id="family-join-code" class="item-form__input" type="text" placeholder="招待コードを入力">
+          <button id="family-join-btn" class="home-toolbar__btn home-toolbar__btn--secondary" type="button">参加する</button>
+        </div>
+
+        <p id="login-family-error" class="login-screen__error" hidden></p>
+      </div>
+
+      <p id="login-loading" class="login-screen__lead" hidden>読み込み中…</p>
+    </div>
+  </section>
+
   <!-- S2: ホーム画面（在庫リスト） -->
-  <section id="screen-home" class="screen">
+  <section id="screen-home" class="screen" hidden>
     <header class="app-header">
       <span class="app-header__title">
         わが家の倉庫
@@ -53,7 +90,7 @@
         <span class="bottom-nav__icon material-symbols-rounded">shopping_cart</span>
         <span class="bottom-nav__label">買い物リスト</span>
       </button>
-      <button class="bottom-nav__item js-settings-btn" type="button">
+      <button class="bottom-nav__item" type="button" data-screen="screen-family">
         <span class="bottom-nav__icon material-symbols-rounded">settings</span>
         <span class="bottom-nav__label">設定</span>
       </button>
@@ -88,7 +125,7 @@
         <span class="bottom-nav__icon material-symbols-rounded">shopping_cart</span>
         <span class="bottom-nav__label">買い物リスト</span>
       </button>
-      <button class="bottom-nav__item js-settings-btn" type="button">
+      <button class="bottom-nav__item" type="button" data-screen="screen-family">
         <span class="bottom-nav__icon material-symbols-rounded">settings</span>
         <span class="bottom-nav__label">設定</span>
       </button>
@@ -167,6 +204,47 @@
     </main>
   </section>
 
+  <!-- S7: 家族・設定画面 -->
+  <section id="screen-family" class="screen" hidden>
+    <header class="app-header">
+      <span class="app-header__title">家族・設定</span>
+    </header>
+
+    <main class="app-main">
+      <div class="family-screen__field">
+        <span class="item-form__label">グループ名</span>
+        <p id="family-info-name" class="family-screen__value"></p>
+      </div>
+
+      <div class="family-screen__field">
+        <span class="item-form__label">招待コード</span>
+        <p id="family-info-code" class="family-screen__value family-screen__value--code"></p>
+      </div>
+
+      <div class="family-screen__field">
+        <span class="item-form__label">メンバー</span>
+        <ul id="family-info-members" class="family-screen__members"></ul>
+      </div>
+
+      <button id="family-logout-btn" class="family-screen__logout-btn home-toolbar__btn home-toolbar__btn--secondary" type="button">ログアウト</button>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="bottom-nav__item" type="button" data-screen="screen-home">
+        <span class="bottom-nav__icon material-symbols-rounded">home</span>
+        <span class="bottom-nav__label">倉庫</span>
+      </button>
+      <button class="bottom-nav__item" type="button" data-screen="screen-shopping">
+        <span class="bottom-nav__icon material-symbols-rounded">shopping_cart</span>
+        <span class="bottom-nav__label">買い物リスト</span>
+      </button>
+      <button class="bottom-nav__item is-active" type="button" data-screen="screen-family">
+        <span class="bottom-nav__icon material-symbols-rounded">settings</span>
+        <span class="bottom-nav__label">設定</span>
+      </button>
+    </nav>
+  </section>
+
   <!-- メモ確認用モーダル -->
   <div id="memo-modal-overlay" class="modal-overlay" hidden>
     <div class="modal-card">
@@ -186,16 +264,6 @@
     </div>
   </div>
 
-  <!-- 設定案内用ボトムシート -->
-  <div id="settings-sheet-overlay" class="sheet-overlay" hidden>
-    <div class="sheet-card">
-      <div class="sheet-card__handle"></div>
-      <span class="sheet-card__icon material-symbols-rounded">settings</span>
-      <p class="sheet-card__text">設定機能は後日実装予定です</p>
-      <button id="settings-sheet-close" class="sheet-card__close-btn" type="button">閉じる</button>
-    </div>
-  </div>
-
   <!-- アイテム削除確認用ボトムシート -->
   <div id="delete-confirm-sheet-overlay" class="sheet-overlay" hidden>
     <div class="sheet-card">
@@ -207,16 +275,16 @@
     </div>
   </div>
 
-  <!-- 保存失敗時のお知らせ用ボトムシート -->
+  <!-- 通信エラー時のお知らせ用ボトムシート -->
   <div id="storage-error-sheet-overlay" class="sheet-overlay" hidden>
     <div class="sheet-card">
       <div class="sheet-card__handle"></div>
       <span class="sheet-card__icon sheet-card__icon--danger material-symbols-rounded">error</span>
-      <p class="sheet-card__text">保存に失敗しました。写真のサイズが大きいか、この端末の保存容量の上限に達している可能性があります。</p>
+      <p class="sheet-card__text">保存に失敗しました。通信状態をご確認の上、もう一度お試しください。</p>
       <button id="storage-error-sheet-close" class="sheet-card__close-btn" type="button">閉じる</button>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>

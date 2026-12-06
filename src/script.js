@@ -1,55 +1,55 @@
-console.log("買い物リストアプリ: 読み込み完了");
+import { auth, db, storage, googleProvider } from "./firebase-init.js";
+import {
+  signInWithRedirect,
+  getRedirectResult,
+  onAuthStateChanged,
+  signOut,
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+  collection,
+  doc,
+  addDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  getDoc,
+  getDocs,
+  query,
+  where,
+  limit,
+  onSnapshot,
+  writeBatch,
+  arrayUnion,
+  serverTimestamp,
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL,
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
-const STORAGE_KEY = "mira-app:items";
+console.log("わが家の倉庫: 読み込み完了");
 
-// localStorageへの書き込みをtry/catchで保護する。写真データなどで保存容量の上限を
-// 超えた場合でも例外で処理が止まらないようにし、ユーザーには保存失敗を知らせる。
-function safeLocalStorageSet(key, value) {
+// 個人利用版(ログイン導入前)で使っていたlocalStorageのキー。
+// 家族グループを新規作成した直後にだけ一度読み込み、Firestoreへ移行する(migrateLegacyItemsIfAny参照)。
+const LEGACY_STORAGE_KEY = "mira-app:items";
+
+function readLegacyLocalItems() {
   try {
-    localStorage.setItem(key, value);
-    return true;
+    const raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
   } catch (error) {
-    console.error(`保存に失敗しました (${key})`, error);
-    document.getElementById("storage-error-sheet-overlay").hidden = false;
-    return false;
+    console.error("個人利用版データの読み込みに失敗しました", error);
+    return [];
   }
 }
 
-// 初回起動時のみ使う初期データ（localStorageに何も無い場合のみ使用）
-const DEFAULT_ITEMS = [
-  { id: "1", name: "牛乳", category: "食品", status: "need_to_buy", memo: "" },
-  { id: "2", name: "卵", category: "食品", status: "in_stock", memo: "" },
-  { id: "3", name: "醤油", category: "食品", status: "in_stock", memo: "" },
-  { id: "4", name: "トイレットペーパー", category: "日用品", status: "need_to_buy", memo: "" },
-  { id: "5", name: "洗剤", category: "日用品", status: "in_stock", memo: "" },
-  { id: "6", name: "ティッシュ", category: "日用品", status: "need_to_buy", memo: "" },
-  { id: "7", name: "電池", category: "その他", status: "in_stock", memo: "" },
-  { id: "8", name: "輪ゴム", category: "その他", status: "need_to_buy", memo: "" },
-  { id: "9", name: "パン", category: "食品", status: "in_stock", memo: "" },
-];
+// さらに古いバージョン(カテゴリ管理機能・アイコン使い回し履歴)のデータが残っていれば削除する
+localStorage.removeItem("mira-app:categories");
+localStorage.removeItem("mira-app:icon-history");
 
-function loadItems() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      return JSON.parse(raw);
-    }
-  } catch (error) {
-    console.error("保存データの読み込みに失敗しました", error);
-  }
-  return DEFAULT_ITEMS.map((item) => ({ ...item }));
-}
-
-function saveItems() {
-  safeLocalStorageSet(STORAGE_KEY, JSON.stringify(items));
-}
-
-function generateItemId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-}
-
-let items = loadItems();
-saveItems(); // 初回起動時はDEFAULT_ITEMSをそのまま保存データとして確定させる
+// アイテム一覧はFirestoreの onSnapshot から供給される。直接書き換えず、常にFirestore経由で更新する。
+let items = [];
 
 // カテゴリ（固定3種。アプリ内での追加・編集はできない）
 // パステル配色: 淡い背景(bg) + 同系色の濃いめ文字(color)の組み合わせ
@@ -58,12 +58,8 @@ const CATEGORIES = [
   { name: "日用品", label: "日", bg: "#d6e6fb", color: "#4a77b4" },
   { name: "その他", label: "他", bg: "#cfeee3", color: "#2e8c73" }, // 在庫切れ時のグレーアウト表示と紛らわしくならないよう、グレー以外の色にしている
 ];
-// 万一、過去に存在したカテゴリ名などCATEGORIESに無い値が付いたアイテムがあった場合のフォールバック表示
+// 万一、CATEGORIESに無い値が付いたアイテムがあった場合のフォールバック表示
 const DEFAULT_CATEGORY_BADGE = { label: "他", bg: "#eceaf0", color: "#8a8296" };
-
-// 旧バージョン(カテゴリ管理機能・アイコン使い回し履歴)で使っていたデータが残っていれば削除する
-localStorage.removeItem("mira-app:categories");
-localStorage.removeItem("mira-app:icon-history");
 
 function getCategoryBadge(categoryName) {
   const category = CATEGORIES.find((c) => c.name === categoryName);
@@ -136,10 +132,18 @@ function renderItemList(itemsToRender) {
   container.appendChild(grid);
 }
 
-function toggleItemStatus(item) {
-  item.status = item.status === "in_stock" ? "need_to_buy" : "in_stock";
-  saveItems();
-  renderItemList(getFilteredItems());
+async function toggleItemStatus(item) {
+  const newStatus = item.status === "in_stock" ? "need_to_buy" : "in_stock";
+  try {
+    await updateDoc(doc(db, "families", currentFamilyId, "items", item.id), {
+      status: newStatus,
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser.uid,
+    });
+  } catch (error) {
+    console.error("在庫状態の更新に失敗しました", error);
+    showSyncErrorSheet();
+  }
 }
 
 // アイコン画像(iconUrl)が設定されていればそれを、無ければ頭文字を表示する共通処理
@@ -261,9 +265,6 @@ function renderItemTile(item) {
   return tile;
 }
 
-renderCategoryTabs();
-renderItemList(getFilteredItems());
-
 // S3 買い物リスト画面: 「在庫切れ・要購入」のアイテムだけのチェックリスト
 function groupByCategory(itemsToGroup) {
   const groups = new Map();
@@ -288,18 +289,27 @@ function toggleShoppingCheck(item) {
   renderShoppingList();
 }
 
-function finishShopping() {
+async function finishShopping() {
   if (checkedForPurchase.size === 0) return;
 
-  for (const item of items) {
-    if (checkedForPurchase.has(item.id)) {
-      item.status = "in_stock";
-    }
-  }
+  const ids = [...checkedForPurchase];
   checkedForPurchase.clear();
-  saveItems();
   renderShoppingList();
-  renderItemList(getFilteredItems());
+
+  try {
+    const batch = writeBatch(db);
+    for (const id of ids) {
+      batch.update(doc(db, "families", currentFamilyId, "items", id), {
+        status: "in_stock",
+        updatedAt: serverTimestamp(),
+        updatedBy: currentUser.uid,
+      });
+    }
+    await batch.commit();
+  } catch (error) {
+    console.error("買い物終了の反映に失敗しました", error);
+    showSyncErrorSheet();
+  }
 }
 
 function renderShoppingItemRow(item) {
@@ -401,6 +411,8 @@ function navigateTo(screenId) {
     renderItemList(getFilteredItems());
   } else if (screenId === "screen-shopping") {
     renderShoppingList();
+  } else if (screenId === "screen-family") {
+    renderFamilyScreen();
   }
 }
 
@@ -438,20 +450,6 @@ document.getElementById("validation-modal-overlay").addEventListener("click", (e
   if (event.target.id === "validation-modal-overlay") closeValidationModal();
 });
 
-// 設定画面(S7)は未実装。実装までは案内のボトムシートのみ表示する
-function openSettingsSheet() {
-  document.getElementById("settings-sheet-overlay").hidden = false;
-}
-
-function closeSettingsSheet() {
-  document.getElementById("settings-sheet-overlay").hidden = true;
-}
-
-document.getElementById("settings-sheet-close").addEventListener("click", closeSettingsSheet);
-document.getElementById("settings-sheet-overlay").addEventListener("click", (event) => {
-  if (event.target.id === "settings-sheet-overlay") closeSettingsSheet();
-});
-
 // アイテム削除確認用ボトムシート
 document.getElementById("delete-confirm-sheet-confirm").addEventListener("click", confirmDeleteItem);
 document.getElementById("delete-confirm-sheet-cancel").addEventListener("click", closeDeleteConfirmSheet);
@@ -459,7 +457,11 @@ document.getElementById("delete-confirm-sheet-overlay").addEventListener("click"
   if (event.target.id === "delete-confirm-sheet-overlay") closeDeleteConfirmSheet();
 });
 
-// 保存失敗時のお知らせ用ボトムシート
+// 通信エラー(Firestore/Storageへの保存失敗)のお知らせ用ボトムシート
+function showSyncErrorSheet() {
+  document.getElementById("storage-error-sheet-overlay").hidden = false;
+}
+
 function closeStorageErrorSheet() {
   document.getElementById("storage-error-sheet-overlay").hidden = true;
 }
@@ -467,10 +469,6 @@ function closeStorageErrorSheet() {
 document.getElementById("storage-error-sheet-close").addEventListener("click", closeStorageErrorSheet);
 document.getElementById("storage-error-sheet-overlay").addEventListener("click", (event) => {
   if (event.target.id === "storage-error-sheet-overlay") closeStorageErrorSheet();
-});
-
-document.querySelectorAll(".js-settings-btn").forEach((btn) => {
-  btn.addEventListener("click", openSettingsSheet);
 });
 
 // S4 アイテム登録・編集画面
@@ -562,36 +560,50 @@ function renderItemFormStatusChips() {
   }
 }
 
-function saveItemForm() {
+// data:URLのアイコン(撮影・選択直後)だけFirebase Storageへアップロードし、ダウンロードURLに差し替える。
+// 既にアップロード済み(https:URL)やnullの場合はそのまま返す。
+async function uploadIconIfNeeded(iconUrl) {
+  if (!iconUrl || !iconUrl.startsWith("data:")) {
+    return iconUrl || null;
+  }
+  const blob = await (await fetch(iconUrl)).blob();
+  const fileId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const fileRef = storageRef(storage, `families/${currentFamilyId}/icons/${fileId}.jpg`);
+  await uploadBytes(fileRef, blob, { contentType: "image/jpeg" });
+  return getDownloadURL(fileRef);
+}
+
+async function saveItemForm() {
   const name = formState.name.trim();
   if (!name && !formState.iconUrl) {
     openValidationModal();
     return;
   }
 
-  if (formState.id == null) {
-    items.push({
-      id: generateItemId(),
+  try {
+    const iconUrl = await uploadIconIfNeeded(formState.iconUrl);
+    const data = {
       name,
       category: formState.category,
       status: formState.status,
       memo: formState.memo,
-      iconUrl: formState.iconUrl,
-    });
-  } else {
-    const target = items.find((item) => item.id === formState.id);
-    if (target) {
-      target.name = name;
-      target.category = formState.category;
-      target.status = formState.status;
-      target.memo = formState.memo;
-      target.iconUrl = formState.iconUrl;
-    }
-  }
+      iconUrl,
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser.uid,
+    };
 
-  saveItems();
-  closeItemForm();
-  renderItemList(getFilteredItems());
+    if (formState.id == null) {
+      await addDoc(collection(db, "families", currentFamilyId, "items"), data);
+    } else {
+      await updateDoc(doc(db, "families", currentFamilyId, "items", formState.id), data);
+    }
+
+    closeItemForm();
+    renderItemList(getFilteredItems());
+  } catch (error) {
+    console.error("アイテムの保存に失敗しました", error);
+    showSyncErrorSheet();
+  }
 }
 
 function deleteItemForm() {
@@ -603,12 +615,18 @@ function closeDeleteConfirmSheet() {
   document.getElementById("delete-confirm-sheet-overlay").hidden = true;
 }
 
-function confirmDeleteItem() {
-  items = items.filter((item) => item.id !== formState.id);
-  saveItems();
+async function confirmDeleteItem() {
+  const itemId = formState.id;
   closeDeleteConfirmSheet();
   closeItemForm();
-  renderItemList(getFilteredItems());
+
+  try {
+    await deleteDoc(doc(db, "families", currentFamilyId, "items", itemId));
+    renderItemList(getFilteredItems());
+  } catch (error) {
+    console.error("アイテムの削除に失敗しました", error);
+    showSyncErrorSheet();
+  }
 }
 
 document.getElementById("add-item-btn").addEventListener("click", () => {
@@ -672,8 +690,8 @@ function loadImageElement(src) {
   });
 }
 
-// カメラ写真は数MBになることがあり、localStorageの保存容量をすぐに圧迫してしまう。
-// 保存前に正方形・小サイズへ縮小してからJPEG圧縮することで、保存できる枚数を大きく増やす。
+// 撮影直後の写真は数MBになることがあるため、Storageへのアップロード前に
+// 正方形・小サイズへ縮小してからJPEG圧縮し、通信量・保存容量を抑える。
 const ICON_MAX_SIZE = 200;
 const ICON_JPEG_QUALITY = 0.7;
 
@@ -715,3 +733,250 @@ document.getElementById("icon-picker-file-btn").addEventListener("click", () => 
 });
 document.getElementById("icon-picker-camera-input").addEventListener("change", handleIconFileSelected);
 document.getElementById("icon-picker-file-input").addEventListener("change", handleIconFileSelected);
+
+// S1 ログイン / 家族グループ選択画面、S7 家族・設定画面、認証・Firestore同期まわり
+let currentUser = null;
+let currentFamilyId = null;
+let currentFamilyData = null;
+let unsubscribeItems = null;
+let unsubscribeFamilyDoc = null;
+
+function detachFamilyRealtime() {
+  if (unsubscribeItems) {
+    unsubscribeItems();
+    unsubscribeItems = null;
+  }
+  if (unsubscribeFamilyDoc) {
+    unsubscribeFamilyDoc();
+    unsubscribeFamilyDoc = null;
+  }
+  currentFamilyId = null;
+  currentFamilyData = null;
+  items = [];
+  checkedForPurchase.clear();
+}
+
+function attachFamilyRealtime(familyId) {
+  currentFamilyId = familyId;
+
+  unsubscribeItems = onSnapshot(
+    collection(db, "families", familyId, "items"),
+    (snapshot) => {
+      items = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderCategoryTabs();
+      renderItemList(getFilteredItems());
+      if (!document.getElementById("screen-shopping").hidden) {
+        renderShoppingList();
+      }
+    },
+    (error) => {
+      console.error("アイテムの同期に失敗しました", error);
+      showSyncErrorSheet();
+    }
+  );
+
+  unsubscribeFamilyDoc = onSnapshot(doc(db, "families", familyId), (snap) => {
+    currentFamilyData = snap.data() || null;
+    if (!document.getElementById("screen-family").hidden) {
+      renderFamilyScreen();
+    }
+  });
+}
+
+// 紛らわしい文字(0/O/1/I/l)を除いた、推測されにくい招待コード用の文字セット
+const INVITE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function generateInviteCode(length = 10) {
+  const values = new Uint32Array(length);
+  crypto.getRandomValues(values);
+  return Array.from(values, (v) => INVITE_CODE_CHARS[v % INVITE_CODE_CHARS.length]).join("");
+}
+
+// 個人利用版からの引き継ぎ: 家族グループを新規作成した直後にだけ、
+// 端末に残っている旧データ(localStorage)を一度だけFirestoreへ取り込む。
+async function migrateLegacyItemsIfAny(familyId) {
+  const legacyItems = readLegacyLocalItems();
+  if (legacyItems.length === 0) return;
+
+  const batch = writeBatch(db);
+  for (const legacyItem of legacyItems) {
+    const iconUrl = await uploadIconIfNeeded(legacyItem.iconUrl || null);
+    const itemRef = doc(collection(db, "families", familyId, "items"));
+    batch.set(itemRef, {
+      name: legacyItem.name || "",
+      category: legacyItem.category || CATEGORIES[0].name,
+      status: legacyItem.status === "need_to_buy" ? "need_to_buy" : "in_stock",
+      memo: legacyItem.memo || "",
+      iconUrl,
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser.uid,
+    });
+  }
+  await batch.commit();
+}
+
+async function createFamily(name) {
+  const familyRef = doc(collection(db, "families"));
+  const inviteCode = generateInviteCode();
+
+  await setDoc(familyRef, {
+    name,
+    inviteCode,
+    memberUids: [currentUser.uid],
+    members: {
+      [currentUser.uid]: {
+        displayName: currentUser.displayName || "",
+        photoURL: currentUser.photoURL || "",
+        joinedAt: serverTimestamp(),
+      },
+    },
+  });
+  await setDoc(doc(db, "inviteCodes", inviteCode), { familyId: familyRef.id });
+
+  attachFamilyRealtime(familyRef.id);
+  await migrateLegacyItemsIfAny(familyRef.id);
+  navigateTo("screen-home");
+}
+
+async function joinFamilyByCode(code) {
+  const normalizedCode = code.trim().toUpperCase();
+  const codeSnap = await getDoc(doc(db, "inviteCodes", normalizedCode));
+  if (!codeSnap.exists()) {
+    throw new Error("招待コードが見つかりませんでした");
+  }
+  const { familyId } = codeSnap.data();
+
+  await updateDoc(doc(db, "families", familyId), {
+    memberUids: arrayUnion(currentUser.uid),
+    [`members.${currentUser.uid}`]: {
+      displayName: currentUser.displayName || "",
+      photoURL: currentUser.photoURL || "",
+      joinedAt: serverTimestamp(),
+    },
+  });
+
+  attachFamilyRealtime(familyId);
+  navigateTo("screen-home");
+}
+
+async function findMyFamilyId() {
+  const q = query(
+    collection(db, "families"),
+    where("memberUids", "array-contains", currentUser.uid),
+    limit(1)
+  );
+  const snap = await getDocs(q);
+  return snap.empty ? null : snap.docs[0].id;
+}
+
+function renderFamilyScreen() {
+  if (!currentFamilyData) return;
+  document.getElementById("family-info-name").textContent = currentFamilyData.name;
+  document.getElementById("family-info-code").textContent = currentFamilyData.inviteCode;
+
+  const list = document.getElementById("family-info-members");
+  list.innerHTML = "";
+  const membersMap = currentFamilyData.members || {};
+  for (const uid of currentFamilyData.memberUids || []) {
+    const member = membersMap[uid];
+    const li = document.createElement("li");
+    li.className = "family-screen__member";
+    li.textContent = (member && member.displayName) || "(名前未設定)";
+    list.appendChild(li);
+  }
+}
+
+function showLoginView(view) {
+  document.getElementById("login-signin-view").hidden = view !== "signin";
+  document.getElementById("login-family-view").hidden = view !== "family";
+  document.getElementById("login-loading").hidden = view !== "loading";
+}
+
+function showLoginFamilyError(message) {
+  const el = document.getElementById("login-family-error");
+  el.textContent = message;
+  el.hidden = false;
+}
+
+function hideLoginFamilyError() {
+  document.getElementById("login-family-error").hidden = true;
+}
+
+document.getElementById("login-google-btn").addEventListener("click", () => {
+  signInWithRedirect(auth, googleProvider);
+});
+
+document.getElementById("family-create-btn").addEventListener("click", async () => {
+  const name = document.getElementById("family-create-name").value.trim();
+  if (!name) {
+    showLoginFamilyError("グループ名を入力してください");
+    return;
+  }
+  hideLoginFamilyError();
+  showLoginView("loading");
+  try {
+    await createFamily(name);
+  } catch (error) {
+    console.error("グループの作成に失敗しました", error);
+    showLoginView("family");
+    showLoginFamilyError("グループの作成に失敗しました。もう一度お試しください。");
+  }
+});
+
+document.getElementById("family-join-btn").addEventListener("click", async () => {
+  const code = document.getElementById("family-join-code").value.trim();
+  if (!code) {
+    showLoginFamilyError("招待コードを入力してください");
+    return;
+  }
+  hideLoginFamilyError();
+  showLoginView("loading");
+  try {
+    await joinFamilyByCode(code);
+  } catch (error) {
+    console.error("グループへの参加に失敗しました", error);
+    showLoginView("family");
+    showLoginFamilyError("招待コードが正しいかご確認の上、もう一度お試しください。");
+  }
+});
+
+document.getElementById("family-logout-btn").addEventListener("click", async () => {
+  await signOut(auth);
+});
+
+async function initApp() {
+  try {
+    await getRedirectResult(auth);
+  } catch (error) {
+    console.error("ログインに失敗しました", error);
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      currentUser = null;
+      detachFamilyRealtime();
+      showScreen("screen-login");
+      showLoginView("signin");
+      return;
+    }
+
+    currentUser = user;
+    showScreen("screen-login");
+    showLoginView("loading");
+
+    try {
+      const familyId = await findMyFamilyId();
+      if (familyId) {
+        attachFamilyRealtime(familyId);
+        navigateTo("screen-home");
+      } else {
+        showLoginView("family");
+      }
+    } catch (error) {
+      console.error("家族グループの確認に失敗しました", error);
+      showLoginView("signin");
+    }
+  });
+}
+
+initApp();

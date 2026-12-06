@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(familyId) {
+      return isSignedIn() &&
+        request.auth.uid in get(/databases/$(database)/documents/families/$(familyId)).data.memberUids;
+    }
+
+    match /families/{familyId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+      // 新規作成：作成者自身を唯一のメンバーとして持つfamilyドキュメントのみ作成可能
+      allow create: if isSignedIn() &&
+        request.resource.data.memberUids == [request.auth.uid];
+
+      // 既存メンバーによる更新は名前変更等のみ許可し、memberUidsの直接書き換えは許可しない
+      // (メンバーが第三者を無断でmemberUidsに追加できてしまわないようにするため)。
+      // メンバーを増やす唯一の経路は、招待コード参加による「自分自身をconcatで追加」のみ。
+      allow update: if isSignedIn() && (
+        (
+          request.auth.uid in resource.data.memberUids &&
+          request.resource.data.memberUids == resource.data.memberUids
+        ) || (
+          request.auth.uid in request.resource.data.memberUids &&
+          !(request.auth.uid in resource.data.memberUids) &&
+          request.resource.data.memberUids == resource.data.memberUids.concat([request.auth.uid]) &&
+          request.resource.data.name == resource.data.name &&
+          request.resource.data.inviteCode == resource.data.inviteCode
+        )
+      );
+
+      allow delete: if false;
+
+      match /items/{itemId} {
+        allow read, write: if isMember(familyId);
+      }
+    }
+
+    // 招待コード -> familyId の引き当て専用コレクション。
+    // familyのアイテム等には一切触れずに済むよう、別コレクションに分離している。
+    match /inviteCodes/{code} {
+      allow read: if isSignedIn();
+
+      // 作成は、そのfamilyの既存メンバー(=作成者)のみが行える。
+      // コードのローテーション・削除は現状サポートしない。
+      allow create: if isSignedIn() &&
+        request.auth.uid in get(/databases/$(database)/documents/families/$(request.resource.data.familyId)).data.memberUids;
+      allow update, delete: if false;
+    }
+  }
+}
