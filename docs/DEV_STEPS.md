@@ -105,9 +105,13 @@ F-6: アイコン画像の保存方式(Base64 data URL) ✅
 F-7: S7家族・設定画面の実装 ✅
 - やったこと: 家族グループ名・招待コード表示、メンバー一覧、ログアウトボタンを実装。カテゴリ管理への導線は、S6を復活させない方針のため設けていない。
 
-F-8: 家族間での動作確認（複数アカウントテスト） ✅（自動テストの範囲）
-- やったこと: Firebase Local Emulator Suite上で、2アカウント（招待する側／招待コードで参加する側）によるログイン〜家族作成/参加〜追加/在庫切替/削除〜ログアウトの一連の操作をPlaywrightで自動確認した（`npm run test:e2e`、全18項目成功）。実際のFirebaseプロジェクト・実機（家族のスマホ）での最終確認は、本番設定が整い次第ユーザー側で実施する。
+F-8: 家族間での動作確認（複数アカウントテスト） ✅
+- やったこと: Firebase Local Emulator Suite上で、2アカウント（招待する側／招待コードで参加する側）によるログイン〜家族作成/参加〜追加/在庫切替/削除〜ログアウトの一連の操作をPlaywrightで自動確認した（`npm run test:e2e`、全18項目成功）。2026-12-20には本番環境・実機（家族のスマホ）でも、招待コードでの参加とアイテム共有が動作することを確認した。
 
-F-9: Firebase Hostingへのデプロイ
-- やること: 実際のFirebaseプロジェクトを作成し、本番の設定値・セキュリティルールを反映した上で`firebase deploy`により公開する。GitHub Pagesから移行するため、スマホのホーム画面アイコンは新しいURLで登録し直す必要がある。
-- 状況: **ユーザー側の作業待ち**（Firebaseプロジェクトの作成はGoogleアカウントでの操作が必要なため）。手順は別途案内する。
+F-9: Firebase Hostingへのデプロイ ✅
+- やったこと（2026-12-20）: 無料のSparkプラン（クレジットカード登録なし）でFirebaseプロジェクト`mira-app-51df4`を作成し、Authentication(Google)・Firestore(asia-northeast1)・Hostingのみを使用して`npx firebase deploy --only hosting,firestore`で公開した。公開URLは https://mira-app-51df4.web.app 。実機（家族のスマホ）でログイン・招待コード参加・アイテム共有が動作することを確認済み。
+- 設定のポイント:
+  - `src/firebase-config.js`はlocalhostの時だけエミュレータ用の`demo-mira-app`、それ以外は本番の値を使う。
+  - `authDomain`はアプリと同じ`mira-app-51df4.web.app`にしている。`firebaseapp.com`のままだと、Safari等の別ドメインのデータ遮断により`signInWithRedirect`の結果が受け取れず、ログイン後にログイン画面へ戻されてしまうため。これに合わせて、Google Cloudコンソールの「Web client (auto created by Google Service)」の承認済みリダイレクトURIに`https://mira-app-51df4.web.app/__/auth/handler`を追加している。
+  - Storage・Functions等のBlazeプラン必須の機能は使わない。
+  - Windows PowerShellでは実行ポリシーにより`npx`が動かないため、`npx.cmd firebase ...`で実行する。
