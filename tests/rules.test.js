@@ -200,10 +200,74 @@ async function main() {
     )
   );
 
+  // --- 招待コード参加時の不正な書き換え ---
+  await check(
+    "参加と同時に他のメンバーの表示名を書き換えることはできない",
+    assertFails(
+      testEnv
+        .authenticatedContext("sneaky3")
+        .firestore()
+        .collection("families")
+        .doc(FAMILY_ID)
+        .update({
+          memberUids: [OWNER_UID, MEMBER_UID, OUTSIDER_UID, "sneaky3"],
+          [`members.sneaky3`]: { displayName: "新規参加者" },
+          [`members.${OWNER_UID}`]: { displayName: "書き換えられた名前" },
+        })
+    )
+  );
+  await check(
+    "参加と同時に招待コードやその他の項目を書き換えることはできない",
+    assertFails(
+      testEnv
+        .authenticatedContext("sneaky4")
+        .firestore()
+        .collection("families")
+        .doc(FAMILY_ID)
+        .update({
+          memberUids: [OWNER_UID, MEMBER_UID, OUTSIDER_UID, "sneaky4"],
+          [`members.sneaky4`]: { displayName: "新規参加者" },
+          inviteCode: "CHANGED001",
+        })
+    )
+  );
+  await check(
+    "参加と同時に既存メンバーを削除することはできない",
+    assertFails(
+      testEnv
+        .authenticatedContext("sneaky5")
+        .firestore()
+        .collection("families")
+        .doc(FAMILY_ID)
+        .update({
+          memberUids: [OWNER_UID, "sneaky5"],
+          [`members.sneaky5`]: { displayName: "新規参加者" },
+        })
+    )
+  );
+
+  // --- 一覧取得(list)による列挙 ---
+  await check(
+    "非メンバーはfamilyの一覧を取得できない",
+    assertFails(trueOutsiderDb.collection("families").get())
+  );
+  await check(
+    "自分が所属するfamilyの検索(アプリが使う形)はできる",
+    assertSucceeds(ownerDb.collection("families").where("memberUids", "array-contains", OWNER_UID).get())
+  );
+
   // --- inviteCodes ---
   await check(
     "ログイン済みなら誰でも招待コードを引ける(familyIdの解決)",
     assertSucceeds(trueOutsiderDb.collection("inviteCodes").doc(INVITE_CODE).get())
+  );
+  await check(
+    "ログイン済みでも招待コードの一覧は取得できない",
+    assertFails(trueOutsiderDb.collection("inviteCodes").get())
+  );
+  await check(
+    "familyのメンバーでも招待コードの一覧は取得できない",
+    assertFails(ownerDb.collection("inviteCodes").get())
   );
   await check(
     "未ログインは招待コードを引けない",
