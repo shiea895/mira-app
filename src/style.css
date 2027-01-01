@@ -29,6 +29,9 @@
 
   /* 囲み線・区切り線の太さ(全画面共通) */
   --border-width: 2px;
+
+  /* ボタンの文字サイズ(全画面共通)。カテゴリタブと同じ大きさにしている */
+  --button-font-size: 18px;
 }
 
 * {
@@ -150,7 +153,7 @@ body {
   border-radius: 8px;
   background: var(--color-primary);
   color: #ffffff;
-  font-size: 15px;
+  font-size: var(--button-font-size);
   font-weight: bold;
   cursor: pointer;
 }
@@ -160,8 +163,9 @@ body {
   color: var(--color-on-secondary);
 }
 
+/* 編集モード中の「倉庫に戻る」ボタンはえんじ色 */
 .home-toolbar__btn--secondary.is-active {
-  background: var(--color-primary);
+  background: var(--color-danger);
   color: #ffffff;
 }
 
@@ -279,7 +283,7 @@ body {
   border: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-secondary);
-  font-size: 18px;
+  font-size: var(--button-font-size);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -288,6 +292,7 @@ body {
   background: var(--color-strong);
   border-color: var(--color-border);
   color: var(--color-on-strong);
+  font-weight: bold; /* 選択中だけ太字(非選択は通常の太さのまま) */
 }
 
 /* アイテム一覧上部の操作ヒント。最も狭い幅(320px)でも1行に収まる長さにしている。
@@ -516,9 +521,15 @@ body {
   border-radius: 8px;
   background: var(--color-primary);
   color: #ffffff;
-  font-size: 15px;
+  font-size: var(--button-font-size);
   font-weight: bold;
   cursor: pointer;
+}
+
+/* 各まとまりの途中では折り返さない(収まらないときはまとまりの間で改行) */
+.finish-shopping-btn__part {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .finish-shopping-btn:disabled {
@@ -627,7 +638,7 @@ body {
   border: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-secondary);
-  font-size: 18px;
+  font-size: var(--button-font-size);
   cursor: pointer;
 }
 
@@ -651,7 +662,7 @@ body {
   border-radius: 8px;
   background: var(--color-secondary);
   color: var(--color-on-secondary);
-  font-size: 15px;
+  font-size: var(--button-font-size);
   font-weight: bold;
   cursor: pointer;
 }
@@ -663,7 +674,7 @@ body {
   border-radius: 8px;
   background: var(--color-primary);
   color: #ffffff;
-  font-size: 15px;
+  font-size: var(--button-font-size);
   font-weight: bold;
   cursor: pointer;
 }
@@ -706,7 +717,7 @@ body {
   border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text);
-  font-size: 15px;
+  font-size: var(--button-font-size);
   font-weight: bold;
   cursor: pointer;
 }
@@ -724,7 +735,7 @@ body {
   border-radius: 8px;
   background: var(--color-secondary);
   color: var(--color-on-secondary);
-  font-size: 15px;
+  font-size: var(--button-font-size);
   font-weight: bold;
   cursor: pointer;
 }
@@ -790,7 +801,7 @@ body {
   border-radius: 24px;
   background: var(--color-primary);
   color: #ffffff;
-  font-size: 15px;
+  font-size: var(--button-font-size);
   font-weight: bold;
   cursor: pointer;
 }
@@ -857,7 +868,7 @@ body {
   border-radius: 24px;
   background: var(--color-secondary);
   color: var(--color-on-secondary);
-  font-size: 15px;
+  font-size: var(--button-font-size);
   font-weight: bold;
   cursor: pointer;
 }
@@ -874,7 +885,7 @@ body {
   border-radius: 24px;
   background: var(--color-danger);
   color: #ffffff;
-  font-size: 15px;
+  font-size: var(--button-font-size);
   font-weight: bold;
   cursor: pointer;
 }
@@ -917,7 +928,7 @@ body {
   border-radius: 8px;
   background: var(--color-primary);
   color: #ffffff;
-  font-size: 15px;
+  font-size: var(--button-font-size);
   font-weight: bold;
   cursor: pointer;
 }
@@ -1026,4 +1037,33 @@ body {
 
 .family-screen__logout-btn {
   width: 100%;
+}
+
+/* 幅の狭いスマホ(320px等)では、ボタンの文字(18px)が折り返さないよう、
+   文字サイズは変えずにボタン周りの余白だけを詰める */
+@media (max-width: 374px) {
+  .home-toolbar__actions {
+    gap: 10px;
+    margin: 0;
+  }
+
+  .home-toolbar__actions .home-toolbar__btn {
+    gap: 4px;
+    padding: 10px 4px;
+    white-space: nowrap;
+  }
+
+  .family-screen__code-row {
+    gap: 8px;
+  }
+
+  .family-screen__copy-btn {
+    gap: 4px;
+    padding: 10px 8px;
+    min-width: 0;
+  }
+
+  .family-screen__code-row .family-screen__card {
+    padding: 10px 8px;
+  }
 }

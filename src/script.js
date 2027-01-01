@@ -394,10 +394,18 @@ function renderShoppingList() {
 
   finishButton.hidden = false;
   finishButton.disabled = checkedForPurchase.size === 0;
-  finishButton.textContent =
-    checkedForPurchase.size > 0
-      ? `買い物終了（${checkedForPurchase.size}件を在庫ありにする）`
-      : "買い物終了";
+  // 「買い物終了」と「（○件を在庫ありにする）」をそれぞれ折り返さないまとまりにし、
+  // 1行に収まらない幅のときだけ、この2つの間で改行されるようにする
+  const mainLabel = document.createElement("span");
+  mainLabel.className = "finish-shopping-btn__part";
+  mainLabel.textContent = "買い物終了";
+  finishButton.replaceChildren(mainLabel);
+  if (checkedForPurchase.size > 0) {
+    const detailLabel = document.createElement("span");
+    detailLabel.className = "finish-shopping-btn__part";
+    detailLabel.textContent = `（${checkedForPurchase.size}件を在庫ありにする）`;
+    finishButton.append(detailLabel);
+  }
 }
 
 document.getElementById("finish-shopping-btn").addEventListener("click", finishShopping);
