@@ -12,6 +12,9 @@
   --color-danger: #c9607a;
   --color-danger-border: #f0c6d1;
   --color-success-bg: #cdebd4;
+
+  /* 下部ナビの高さ。メインコンテンツの下余白もこの値から計算する */
+  --bottom-nav-height: 84px;
 }
 
 * {
@@ -83,7 +86,7 @@ body {
 
 /* メインコンテンツ（ヘッダー・下部ナビの高さだけ余白を確保） */
 .app-main {
-  padding: 72px 16px calc(64px + 16px);
+  padding: 72px 16px calc(var(--bottom-nav-height) + 16px);
   min-height: 100vh;
 }
 
@@ -167,25 +170,35 @@ body {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 64px;
+  height: var(--bottom-nav-height);
   display: flex;
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
   z-index: 10;
 }
 
+/* アイコン・文字は見やすさ優先で可能な限り大きくしている。
+   文字サイズは画面幅に応じて伸縮させ、最も狭い幅(320px)でも
+   一番長い「買い物リスト」(6文字)が1行に収まる上限(5vw)に合わせている */
 .bottom-nav__item {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
+  padding: 0;
   background: none;
   border: none;
   color: var(--color-text-soft);
-  font-size: 11px;
+  font-size: clamp(15px, 5vw, 22px);
+  line-height: 1.1;
   cursor: pointer;
+}
+
+.bottom-nav__label {
+  white-space: nowrap;
 }
 
 .bottom-nav__item.is-active {
@@ -193,7 +206,13 @@ body {
 }
 
 .bottom-nav__icon {
-  font-size: 22px;
+  font-size: 40px;
+  /* 大きく表示する時の形に最適化する(Material Symbolsの光学サイズ軸) */
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 500,
+    "GRAD" 25,
+    "opsz" 40;
 }
 
 /* Material Symbols Rounded: 丸みのある塗りつぶしアイコンとして使う共通設定 */
