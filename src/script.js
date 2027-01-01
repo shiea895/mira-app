@@ -114,7 +114,13 @@ function renderCategoryTabs() {
   }
 }
 
+// 一覧上部の操作ヒント。編集モード中(タップ=編集になる)と、表示するアイテムが無い時は隠す
+function updateHomeHint() {
+  document.getElementById("home-hint").hidden = isEditMode || getFilteredItems().length === 0;
+}
+
 function renderItemList(itemsToRender) {
+  updateHomeHint();
   const container = document.getElementById("item-list");
   container.innerHTML = "";
 
@@ -190,6 +196,7 @@ function setEditMode(value) {
   icon.textContent = isEditMode ? "undo" : "edit";
   icon.classList.toggle("home-toolbar__icon--bold", isEditMode);
   label.textContent = isEditMode ? "倉庫に戻る" : "編集";
+  updateHomeHint();
 
   if (isEditMode) {
     showEditModeToast();

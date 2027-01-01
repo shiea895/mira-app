@@ -15,6 +15,9 @@
 
   /* 下部ナビの高さ。メインコンテンツの下余白もこの値から計算する */
   --bottom-nav-height: 84px;
+
+  /* 囲み線・区切り線の太さ(全画面共通) */
+  --border-width: 2px;
 }
 
 * {
@@ -40,7 +43,7 @@ body {
   justify-content: space-between;
   padding: 0 16px;
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--color-border);
   z-index: 10;
 }
 
@@ -98,7 +101,7 @@ body {
   left: 0;
   right: 0;
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--color-border);
   padding: 12px 16px;
   z-index: 10;
 }
@@ -173,7 +176,7 @@ body {
   height: var(--bottom-nav-height);
   display: flex;
   background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
   z-index: 10;
 }
 
@@ -256,7 +259,7 @@ body {
   flex-shrink: 0;
   padding: 7px 16px;
   border-radius: 16px;
-  border: 1px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-secondary);
   font-size: 18px;
@@ -268,6 +271,29 @@ body {
   background: var(--color-primary);
   border-color: var(--color-primary);
   color: #ffffff;
+}
+
+/* アイテム一覧上部の操作ヒント。最も狭い幅(320px)でも1行に収まる長さにしている。
+   アイコンフォントの読み込み前は「lightbulb」が文字のまま幅を取るため、
+   その間にページが横スクロールしないよう、はみ出しは隠す */
+.home-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.home-hint[hidden] {
+  display: none;
+}
+
+.home-hint__icon {
+  font-size: 18px;
+  color: #e0a233;
 }
 
 /* アイテム一覧（S2ホーム画面）: 横3列のグリッド表示 */
@@ -289,7 +315,7 @@ body {
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 12px;
-  border: 1px solid var(--color-text-faint);
+  border: var(--border-width) solid var(--color-text-faint);
   background: var(--color-primary-soft);
   color: var(--color-primary);
   display: flex;
@@ -347,7 +373,7 @@ body {
   gap: 4px;
   width: 100%;
   padding: 6px 8px;
-  border: 1px solid var(--color-text-faint);
+  border: var(--border-width) solid var(--color-text-faint);
   border-radius: 8px;
   background: var(--color-surface);
   font-size: 17px;
@@ -422,7 +448,7 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  border: 1px solid var(--color-text-faint);
+  border: var(--border-width) solid var(--color-text-faint);
   background: var(--color-primary-soft);
   color: var(--color-primary);
   font-weight: bold;
@@ -553,7 +579,7 @@ body {
 .item-form__textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
   background: var(--color-surface);
   font-size: 18px;
@@ -573,7 +599,7 @@ body {
 .item-form__chip {
   padding: 8px 16px;
   border-radius: 16px;
-  border: 1px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-secondary);
   font-size: 18px;
@@ -649,7 +675,7 @@ body {
   justify-content: center;
   gap: 8px;
   padding: 12px;
-  border: 1px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text);
@@ -874,7 +900,7 @@ body {
   max-width: 320px;
   padding: 16px;
   margin-bottom: 16px;
-  border: 1px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   border-radius: 12px;
   background: var(--color-surface);
   text-align: left;
