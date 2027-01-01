@@ -224,12 +224,18 @@
     <main class="app-main">
       <div class="family-screen__field">
         <span class="item-form__label">グループ名</span>
-        <p id="family-info-name" class="family-screen__value"></p>
+        <p id="family-info-name" class="family-screen__value family-screen__card"></p>
       </div>
 
       <div class="family-screen__field">
         <span class="item-form__label">招待コード</span>
-        <p id="family-info-code" class="family-screen__value family-screen__value--code"></p>
+        <div class="family-screen__code-row">
+          <p id="family-info-code" class="family-screen__value family-screen__value--code family-screen__card"></p>
+          <button id="family-code-copy-btn" class="home-toolbar__btn family-screen__copy-btn" type="button" aria-label="招待コードをコピー">
+            <span id="family-code-copy-icon" class="material-symbols-rounded">content_copy</span>
+            <span id="family-code-copy-label">コピー</span>
+          </button>
+        </div>
       </div>
 
       <div class="family-screen__field">

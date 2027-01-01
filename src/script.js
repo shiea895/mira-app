@@ -868,7 +868,7 @@ function renderFamilyScreen() {
   for (const uid of currentFamilyData.memberUids || []) {
     const member = membersMap[uid];
     const li = document.createElement("li");
-    li.className = "family-screen__member";
+    li.className = "family-screen__member family-screen__card";
     li.textContent = (member && member.displayName) || "(名前未設定)";
     list.appendChild(li);
   }
@@ -925,6 +925,53 @@ document.getElementById("family-join-btn").addEventListener("click", async () =>
     console.error("グループへの参加に失敗しました", error);
     showLoginView("family");
     showLoginFamilyError("招待コードが正しいかご確認の上、もう一度お試しください。");
+  }
+});
+
+// 招待コードだけをクリップボードにコピーする。
+// Clipboard APIが使えない環境向けに、一時的なtextareaを使う旧方式も試す。
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  const ok = document.execCommand("copy");
+  textarea.remove();
+  if (!ok) throw new Error("コピーに失敗しました");
+}
+
+let copyFeedbackTimer = null;
+
+// コピー結果をボタン上に2秒間表示してから元に戻す
+function showCopyFeedback(succeeded) {
+  const icon = document.getElementById("family-code-copy-icon");
+  const label = document.getElementById("family-code-copy-label");
+  icon.textContent = succeeded ? "check" : "error";
+  // 狭い画面でも招待コードが折り返さないよう、ボタンの文字は「コピー」以下の長さにする
+  label.textContent = succeeded ? "完了" : "失敗";
+  clearTimeout(copyFeedbackTimer);
+  copyFeedbackTimer = setTimeout(() => {
+    icon.textContent = "content_copy";
+    label.textContent = "コピー";
+  }, 2000);
+}
+
+document.getElementById("family-code-copy-btn").addEventListener("click", async () => {
+  const code = currentFamilyData && currentFamilyData.inviteCode;
+  if (!code) return;
+  try {
+    await copyTextToClipboard(code);
+    showCopyFeedback(true);
+  } catch (error) {
+    console.error("招待コードのコピーに失敗しました", error);
+    showCopyFeedback(false);
   }
 });
 

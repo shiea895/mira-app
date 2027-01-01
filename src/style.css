@@ -940,19 +940,52 @@ body {
   font-size: 18px;
 }
 
+/* グループ名・招待コード・メンバー名は、アイテム名カードと同じ枠付きカードに入れて表示する */
+.family-screen__card {
+  padding: 10px 12px;
+  border: var(--border-width) solid var(--color-text-faint);
+  border-radius: 8px;
+  background: var(--color-surface);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
 .family-screen__value--code {
   font-weight: bold;
   letter-spacing: 0.05em;
 }
 
+/* 招待コードのカードと、その右横のコピーボタンを横並びにする */
+.family-screen__code-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.family-screen__code-row .family-screen__card {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.family-screen__copy-btn {
+  flex: 0 0 auto;
+  /* 「コピー」⇔「完了」で文字が変わってもボタン幅が変わらないようにする */
+  min-width: 100px;
+  white-space: nowrap;
+}
+
 .family-screen__members {
   margin: 0;
-  padding-left: 20px;
-  font-size: 15px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .family-screen__member {
-  margin-bottom: 4px;
+  font-size: 18px;
 }
 
 .family-screen__logout-btn {
