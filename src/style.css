@@ -67,7 +67,8 @@ body {
 
 /* アプリ名・画面タイトルは特徴的な丸ゴシック系フォントで統一する */
 #screen-home .app-header__title,
-#screen-shopping .app-header__title {
+#screen-shopping .app-header__title,
+#screen-family .app-header__title {
   font-family: "Mochiy Pop One", sans-serif;
   font-weight: 700;
 }
