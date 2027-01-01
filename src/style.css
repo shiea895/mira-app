@@ -62,7 +62,9 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
-  background: var(--color-surface);
+  /* タイトル部分(ヘッダー)は全画面で紺地に白文字 */
+  background: var(--color-strong);
+  color: var(--color-on-strong);
   border-bottom: var(--border-width) solid var(--color-border);
   z-index: 10;
 }
@@ -105,7 +107,7 @@ body {
 
 .app-header__count {
   font-size: 13px;
-  color: var(--color-text-soft);
+  color: var(--color-nav-text); /* 紺のヘッダー上で読める淡い青 */
 }
 
 /* メインコンテンツ（ヘッダー・下部ナビの高さだけ余白を確保） */
@@ -144,7 +146,7 @@ body {
   justify-content: center;
   gap: 6px;
   padding: 10px;
-  border: none;
+  border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
   background: var(--color-primary);
   color: #ffffff;
@@ -159,22 +161,6 @@ body {
 }
 
 .home-toolbar__btn--secondary.is-active {
-  background: var(--color-primary);
-  color: #ffffff;
-}
-
-/* 倉庫画面: 追加ボタンは紺、編集ボタンは空色(編集モード中はチェリー) */
-#add-item-btn {
-  background: var(--color-strong);
-  color: var(--color-on-strong);
-}
-
-#edit-mode-btn {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-#edit-mode-btn.is-active {
   background: var(--color-primary);
   color: #ffffff;
 }
@@ -299,9 +285,9 @@ body {
 }
 
 .category-tabs__item.is-active {
-  background: var(--color-secondary);
+  background: var(--color-strong);
   border-color: var(--color-border);
-  color: var(--color-on-secondary);
+  color: var(--color-on-strong);
 }
 
 /* アイテム一覧上部の操作ヒント。最も狭い幅(320px)でも1行に収まる長さにしている。
@@ -526,7 +512,7 @@ body {
   width: 100%;
   padding: 14px;
   margin-top: 16px;
-  border: none;
+  border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
   background: var(--color-primary);
   color: #ffffff;
@@ -558,6 +544,8 @@ body {
   height: 44px;
   position: relative;
   top: 3px;
+  /* 紺のヘッダー上で沈まないよう、紫の矢印画像を白黒にして明るくし、白っぽく見せる */
+  filter: grayscale(1) brightness(2.2);
 }
 
 /* S4はヘッダーの子要素が戻るボタンのみで左右非対称になるため、
@@ -644,9 +632,9 @@ body {
 }
 
 .item-form__chip.is-selected {
-  background: var(--color-secondary);
+  background: var(--color-strong);
   border-color: var(--color-border);
-  color: var(--color-on-secondary);
+  color: var(--color-on-strong);
   font-weight: bold;
 }
 
@@ -659,10 +647,10 @@ body {
 .item-form__save-btn {
   flex: 1;
   padding: 14px;
-  border: none;
+  border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
-  background: var(--color-strong);
-  color: var(--color-on-strong);
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
@@ -671,7 +659,7 @@ body {
 .item-form__delete {
   flex: 1;
   padding: 14px;
-  border: none;
+  border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
   background: var(--color-primary);
   color: #ffffff;
@@ -732,10 +720,10 @@ body {
   width: 100%;
   padding: 14px;
   margin-top: 6px;
-  border: none;
+  border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
-  background: var(--color-strong);
-  color: var(--color-on-strong);
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
@@ -798,7 +786,7 @@ body {
 .modal-card__close-btn {
   width: 100%;
   padding: 12px;
-  border: none;
+  border: var(--border-width) solid var(--color-border);
   border-radius: 24px;
   background: var(--color-primary);
   color: #ffffff;
@@ -865,7 +853,7 @@ body {
 .sheet-card__close-btn {
   width: 100%;
   padding: 12px;
-  border: none;
+  border: var(--border-width) solid var(--color-border);
   border-radius: 24px;
   background: var(--color-secondary);
   color: var(--color-on-secondary);
@@ -882,7 +870,7 @@ body {
   width: 100%;
   padding: 12px;
   margin-bottom: 10px;
-  border: none;
+  border: var(--border-width) solid var(--color-border);
   border-radius: 24px;
   background: var(--color-danger);
   color: #ffffff;
@@ -925,7 +913,7 @@ body {
   width: 100%;
   max-width: 320px;
   padding: 14px;
-  border: none;
+  border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
   background: var(--color-primary);
   color: #ffffff;
