@@ -46,14 +46,15 @@ localStorage.removeItem("mira-app:icon-history");
 let items = [];
 
 // カテゴリ（固定3種。アプリ内での追加・編集はできない）
-// パステル配色: 淡い背景(bg) + 同系色の濃いめ文字(color)の組み合わせ
+// レトロポップ配色: 淡い背景(bg) + 同系色の濃いめ文字(color)の組み合わせ
+// (食品=チェリー、日用品=空色、その他=ミント)
 const CATEGORIES = [
-  { name: "食品", label: "食", bg: "#ffe3c2", color: "#b8631a" },
-  { name: "日用品", label: "日", bg: "#d6e6fb", color: "#4a77b4" },
-  { name: "その他", label: "他", bg: "#cfeee3", color: "#2e8c73" }, // 在庫切れ時のグレーアウト表示と紛らわしくならないよう、グレー以外の色にしている
+  { name: "食品", label: "食", bg: "#ffd0d4", color: "#c1121f" },
+  { name: "日用品", label: "日", bg: "#cdeffc", color: "#0b6f99" },
+  { name: "その他", label: "他", bg: "#d4f5ec", color: "#137a63" }, // 在庫切れ時のグレーアウト表示と紛らわしくならないよう、グレー以外の色にしている
 ];
 // 万一、CATEGORIESに無い値が付いたアイテムがあった場合のフォールバック表示
-const DEFAULT_CATEGORY_BADGE = { label: "他", bg: "#eceaf0", color: "#8a8296" };
+const DEFAULT_CATEGORY_BADGE = { label: "他", bg: "#e8ebf3", color: "#4c5a7a" };
 
 function getCategoryBadge(categoryName) {
   const category = CATEGORIES.find((c) => c.name === categoryName);

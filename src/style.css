@@ -1,17 +1,25 @@
 :root {
-  /* パステル配色の基本パレット（グリーン系） */
-  --color-bg: #e9f5ec;
+  /* レトロポップ配色（ポップアート・ダイナー）:
+     バター色の地 + 紺の文字・線 + チェリー(メイン) / ミント(サブ) */
+  --color-bg: #fff3b8;
   --color-surface: #ffffff;
-  --color-text: #3f4a44;
-  --color-text-secondary: #5c6a62;
-  --color-text-soft: #7c8c82;
-  --color-text-faint: #a9b7ae;
-  --color-border: #dcebe0;
-  --color-primary: #3f8c5e;
-  --color-primary-soft: #dcefe0;
-  --color-danger: #c9607a;
-  --color-danger-border: #f0c6d1;
-  --color-success-bg: #cdebd4;
+  --color-text: #1d2a4a;
+  --color-text-secondary: #34405f;
+  --color-text-soft: #55617f;
+  --color-text-faint: #8a93ab;
+  --color-border: #1d2a4a; /* 囲み線・区切り線はすべて紺 */
+  --color-primary: #e63946; /* チェリー */
+  --color-primary-soft: #ffd9dc;
+  --color-secondary: #7fd6c2; /* ミント */
+  --color-on-secondary: #1d2a4a;
+  --color-danger: #8e1b3a; /* 保存ボタン(チェリー)と見分けがつく深いワイン色 */
+  --color-danger-border: #f3b4c0;
+  --color-success-bg: #d8f6ee;
+  --color-accent: #4cc9f0; /* 空色 */
+  --color-nav-bg: #1d2a4a;
+  --color-nav-text: #9fb0d4;
+  --color-nav-active: #7fd6c2;
+  --color-overlay: rgba(29, 42, 74, 0.45);
 
   /* 下部ナビの高さ。メインコンテンツの下余白もこの値から計算する */
   --bottom-nav-height: 64px;
@@ -136,8 +144,8 @@ body {
 }
 
 .home-toolbar__btn--secondary {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
 }
 
 .home-toolbar__btn--secondary.is-active {
@@ -178,7 +186,7 @@ body {
   right: 0;
   height: var(--bottom-nav-height);
   display: flex;
-  background: var(--color-surface);
+  background: var(--color-nav-bg);
   border-top: var(--border-width) solid var(--color-border);
   z-index: 10;
 }
@@ -196,7 +204,7 @@ body {
   padding: 0;
   background: none;
   border: none;
-  color: var(--color-text-soft);
+  color: var(--color-nav-text);
   font-size: min(18px, 5vw);
   line-height: 1.1;
   cursor: pointer;
@@ -207,7 +215,7 @@ body {
 }
 
 .bottom-nav__item.is-active {
-  color: var(--color-primary);
+  color: var(--color-nav-active);
 }
 
 /* アイコンは絵の周囲に余白があるため、18pxの文字と見た目の大きさがそろう24px(標準サイズ)にしている */
@@ -266,7 +274,7 @@ body {
 
 .category-tabs__item.is-active {
   background: var(--color-primary);
-  border-color: var(--color-primary);
+  border-color: var(--color-border);
   color: #ffffff;
 }
 
@@ -291,7 +299,7 @@ body {
 
 .home-hint__icon {
   font-size: 18px;
-  color: #e0a233;
+  color: var(--color-primary); /* バター色の地でも埋もれないようチェリーにする */
 }
 
 /* アイテム一覧（S2ホーム画面）: 横3列のグリッド表示 */
@@ -313,7 +321,7 @@ body {
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 12px;
-  border: var(--border-width) solid var(--color-text-faint);
+  border: var(--border-width) solid var(--color-border);
   background: var(--color-primary-soft);
   color: var(--color-primary);
   display: flex;
@@ -321,7 +329,6 @@ body {
   justify-content: center;
   font-size: 32px;
   font-weight: bold;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   transition: transform 0.1s, filter 0.15s;
   overflow: hidden;
 }
@@ -360,7 +367,6 @@ body {
   border-radius: 5px;
   font-size: 13px;
   font-weight: bold;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .item-tile__name {
@@ -371,7 +377,7 @@ body {
   gap: 4px;
   width: 100%;
   padding: 6px 8px;
-  border: var(--border-width) solid var(--color-text-faint);
+  border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
   background: var(--color-surface);
   font-size: 17px;
@@ -427,8 +433,8 @@ body {
   padding: 14px;
   margin-bottom: 8px;
   background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   cursor: pointer;
 }
 
@@ -446,7 +452,7 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  border: var(--border-width) solid var(--color-text-faint);
+  border: var(--border-width) solid var(--color-border);
   background: var(--color-primary-soft);
   color: var(--color-primary);
   font-weight: bold;
@@ -505,6 +511,7 @@ body {
 
 .finish-shopping-btn:disabled {
   background: var(--color-primary-soft);
+  color: var(--color-primary); /* 淡いピンク地の上でも「押せない状態のボタン」の文字が読めるようにする */
   cursor: default;
 }
 
@@ -610,7 +617,7 @@ body {
 
 .item-form__chip.is-selected {
   background: var(--color-primary);
-  border-color: var(--color-primary);
+  border-color: var(--color-border);
   color: #ffffff;
   font-weight: bold;
 }
@@ -708,7 +715,7 @@ body {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(63, 74, 68, 0.4);
+  background: var(--color-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -774,7 +781,7 @@ body {
 .sheet-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(63, 74, 68, 0.4);
+  background: var(--color-overlay);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -830,8 +837,8 @@ body {
   padding: 12px;
   border: none;
   border-radius: 24px;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
@@ -943,7 +950,7 @@ body {
 /* グループ名・招待コード・メンバー名は、アイテム名カードと同じ枠付きカードに入れて表示する */
 .family-screen__card {
   padding: 10px 12px;
-  border: var(--border-width) solid var(--color-text-faint);
+  border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
   background: var(--color-surface);
   line-height: 1.3;
