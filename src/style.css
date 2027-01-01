@@ -679,6 +679,20 @@ body {
   color: var(--color-text-secondary);
 }
 
+/* 入力欄の下に常に表示する補足の説明文 */
+.item-form__note {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-soft);
+}
+
+/* 言葉の途中で改行されないよう、区切りのよい位置でだけ改行する */
+.item-form__note-part {
+  display: inline-block;
+}
+
 .item-form__input,
 .item-form__textarea {
   width: 100%;
