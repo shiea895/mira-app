@@ -94,9 +94,8 @@ function getNameGroup(key) {
   return 3; // ③のうち、アルファベットの後ろに並べる数字・記号
 }
 
-function compareItems(a, b) {
-  const byCategory = getCategoryOrderIndex(a.category) - getCategoryOrderIndex(b.category);
-  if (byCategory !== 0) return byCategory;
+// よみ(①〜④)だけで並べる。倉庫画面で使う
+function compareItemsByName(a, b) {
   const keyA = getSortKey(a);
   const keyB = getSortKey(b);
   const byGroup = getNameGroup(keyA) - getNameGroup(keyB);
@@ -106,6 +105,12 @@ function compareItems(a, b) {
     nameCollator.compare(a.name || "", b.name || "") ||
     String(a.id).localeCompare(String(b.id))
   );
+}
+
+// カテゴリ(食品→日用品→その他)の順に揃え、その中をよみ順に並べる。買い物リストで使う
+function compareItems(a, b) {
+  const byCategory = getCategoryOrderIndex(a.category) - getCategoryOrderIndex(b.category);
+  return byCategory !== 0 ? byCategory : compareItemsByName(a, b);
 }
 
 const STATUS_OPTIONS = [
@@ -123,10 +128,10 @@ let currentCategory = ALL_CATEGORIES_LABEL; // 初期表示は「すべて」タ
 
 function getFilteredItems() {
   if (currentCategory === ALL_CATEGORIES_LABEL) {
-    // カテゴリをまたいで表示するので、食品→日用品→その他の順に揃え、その中をよみ順に並べる
-    return [...items].sort(compareItems);
+    // 「すべて」タブはカテゴリを区別せず、よみ順(①〜④)だけで並べる
+    return [...items].sort(compareItemsByName);
   }
-  return items.filter((item) => item.category === currentCategory).sort(compareItems);
+  return items.filter((item) => item.category === currentCategory).sort(compareItemsByName);
 }
 
 function renderCategoryTabs() {
