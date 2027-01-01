@@ -407,8 +407,15 @@ function renderShoppingList() {
   // 1行に収まらない幅のときだけ、この2つの間で改行されるようにする
   const mainLabel = document.createElement("span");
   mainLabel.className = "finish-shopping-btn__part";
-  // チェックが0件のときは押せないので、次にすることを案内する文言にする
-  mainLabel.textContent = checkedForPurchase.size > 0 ? "買い物終了" : "買ったものにチェック";
+  // チェックが0件のときは押せないので、次にすることを案内する文言(右にチェックマーク)にする
+  if (checkedForPurchase.size > 0) {
+    mainLabel.textContent = "買い物終了";
+  } else {
+    const checkMark = document.createElement("span");
+    checkMark.className = "finish-shopping-btn__check material-symbols-rounded";
+    checkMark.textContent = "check";
+    mainLabel.append("買ったものにチェック", checkMark);
+  }
   finishButton.replaceChildren(mainLabel);
   if (checkedForPurchase.size > 0) {
     const detailLabel = document.createElement("span");
