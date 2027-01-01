@@ -14,7 +14,7 @@
   --color-success-bg: #cdebd4;
 
   /* 下部ナビの高さ。メインコンテンツの下余白もこの値から計算する */
-  --bottom-nav-height: 84px;
+  --bottom-nav-height: 64px;
 
   /* 囲み線・区切り線の太さ(全画面共通) */
   --border-width: 2px;
@@ -180,9 +180,8 @@ body {
   z-index: 10;
 }
 
-/* アイコン・文字は見やすさ優先で可能な限り大きくしている。
-   文字サイズは画面幅に応じて伸縮させ、最も狭い幅(320px)でも
-   一番長い「買い物リスト」(6文字)が1行に収まる上限(5vw)に合わせている */
+/* 文字はカテゴリタブと同じ18px。ただし最も狭い幅(320px)では18pxだと
+   一番長い「買い物リスト」(6文字)がはみ出すため、5vw(=16px)まで縮める */
 .bottom-nav__item {
   flex: 1;
   min-width: 0;
@@ -190,12 +189,12 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   padding: 0;
   background: none;
   border: none;
   color: var(--color-text-soft);
-  font-size: clamp(15px, 5vw, 22px);
+  font-size: min(18px, 5vw);
   line-height: 1.1;
   cursor: pointer;
 }
@@ -208,14 +207,9 @@ body {
   color: var(--color-primary);
 }
 
+/* アイコンは絵の周囲に余白があるため、18pxの文字と見た目の大きさがそろう24px(標準サイズ)にしている */
 .bottom-nav__icon {
-  font-size: 40px;
-  /* 大きく表示する時の形に最適化する(Material Symbolsの光学サイズ軸) */
-  font-variation-settings:
-    "FILL" 1,
-    "wght" 500,
-    "GRAD" 25,
-    "opsz" 40;
+  font-size: 24px;
 }
 
 /* Material Symbols Rounded: 丸みのある塗りつぶしアイコンとして使う共通設定 */
@@ -279,6 +273,7 @@ body {
 .home-hint {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   margin: 0 0 12px;
   font-size: 14px;
