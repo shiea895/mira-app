@@ -74,6 +74,40 @@ function getCategoryOrderIndex(categoryName) {
   return index === -1 ? CATEGORIES.length : index;
 }
 
+// カテゴリ内の並び順。よみがながあればよみがな、なければアイテム名で並べる。
+// ①ひらがな・カタカナ(あいうえお順) → ②よみがなの無い漢字(JIS規格の漢字の順)
+// → ③アルファベット(ABC順。その後ろに数字・記号) → ④画像のみ(アイテム名なし)
+const nameCollator = new Intl.Collator("ja", { numeric: true, sensitivity: "base" });
+const KANA_START = /^[\u3041-\u309f\u30a0-\u30ff\uff66-\uff9f]/;
+const KANJI_START = /^[\p{Script=Han}々〆]/u;
+const LATIN_START = /^\p{Script=Latin}/u;
+
+function getSortKey(item) {
+  return ((item.reading || "").trim() || (item.name || "").trim());
+}
+
+function getNameGroup(key) {
+  if (!key) return 4; // ④画像のみ
+  if (KANA_START.test(key)) return 0; // ①ひらがな・カタカナ
+  if (KANJI_START.test(key)) return 1; // ②よみがなの無い漢字
+  if (LATIN_START.test(key)) return 2; // ③アルファベット
+  return 3; // ③のうち、アルファベットの後ろに並べる数字・記号
+}
+
+function compareItems(a, b) {
+  const byCategory = getCategoryOrderIndex(a.category) - getCategoryOrderIndex(b.category);
+  if (byCategory !== 0) return byCategory;
+  const keyA = getSortKey(a);
+  const keyB = getSortKey(b);
+  const byGroup = getNameGroup(keyA) - getNameGroup(keyB);
+  if (byGroup !== 0) return byGroup;
+  return (
+    nameCollator.compare(keyA, keyB) ||
+    nameCollator.compare(a.name || "", b.name || "") ||
+    String(a.id).localeCompare(String(b.id))
+  );
+}
+
 const STATUS_OPTIONS = [
   { value: "in_stock", label: "在庫あり" },
   { value: "need_to_buy", label: "在庫切れ・要購入" },
@@ -89,12 +123,10 @@ let currentCategory = ALL_CATEGORIES_LABEL; // 初期表示は「すべて」タ
 
 function getFilteredItems() {
   if (currentCategory === ALL_CATEGORIES_LABEL) {
-    // カテゴリをまたいで表示するので、食品→日用品→その他の順に揃える
-    return [...items].sort(
-      (a, b) => getCategoryOrderIndex(a.category) - getCategoryOrderIndex(b.category)
-    );
+    // カテゴリをまたいで表示するので、食品→日用品→その他の順に揃え、その中をよみ順に並べる
+    return [...items].sort(compareItems);
   }
-  return items.filter((item) => item.category === currentCategory);
+  return items.filter((item) => item.category === currentCategory).sort(compareItems);
 }
 
 function renderCategoryTabs() {
@@ -373,7 +405,7 @@ function renderShoppingList() {
 
   const shoppingItems = items
     .filter((item) => item.status === "need_to_buy")
-    .sort((a, b) => getCategoryOrderIndex(a.category) - getCategoryOrderIndex(b.category));
+    .sort(compareItems);
   document.getElementById("shopping-count").textContent =
     shoppingItems.length > 0 ? `${shoppingItems.length}件` : "";
 
@@ -502,13 +534,14 @@ document.getElementById("storage-error-sheet-overlay").addEventListener("click",
 });
 
 // S4 アイテム登録・編集画面
-let formState = null; // { id, name, category, status, memo, iconUrl } / idがnullなら新規追加
+let formState = null; // { id, name, reading, category, status, memo, iconUrl } / idがnullなら新規追加
 
 function openItemForm(item) {
   formState = item
     ? {
         id: item.id,
         name: item.name,
+        reading: item.reading || "",
         category: item.category,
         status: item.status,
         memo: item.memo || "",
@@ -517,6 +550,7 @@ function openItemForm(item) {
     : {
         id: null,
         name: "",
+        reading: "",
         category: CATEGORIES[0].name,
         status: "in_stock",
         memo: "",
@@ -526,6 +560,7 @@ function openItemForm(item) {
   document.getElementById("item-form-title").textContent = item ? "アイテムを編集" : "アイテムを追加";
   document.getElementById("item-form-delete").hidden = !item;
   document.getElementById("item-form-name").value = formState.name;
+  document.getElementById("item-form-reading").value = formState.reading;
   document.getElementById("item-form-memo").value = formState.memo;
 
   renderItemFormCategoryChips();
@@ -601,6 +636,7 @@ async function saveItemForm() {
     // アイコンは圧縮済みのdata URL(またはnull)のまま、Firestoreのドキュメントに直接保存する
     const data = {
       name,
+      reading: formState.reading.trim(),
       category: formState.category,
       status: formState.status,
       memo: formState.memo,
@@ -659,6 +695,10 @@ document.getElementById("item-form-icon-preview-btn").addEventListener("click", 
 document.getElementById("item-form-name").addEventListener("input", (event) => {
   formState.name = event.target.value;
   updateItemFormIconPreview();
+});
+
+document.getElementById("item-form-reading").addEventListener("input", (event) => {
+  formState.reading = event.target.value;
 });
 
 document.getElementById("item-form-memo").addEventListener("input", (event) => {
@@ -821,6 +861,7 @@ async function migrateLegacyItemsIfAny(familyId) {
     const itemRef = doc(collection(db, "families", familyId, "items"));
     batch.set(itemRef, {
       name: legacyItem.name || "",
+      reading: "",
       category: legacyItem.category || CATEGORIES[0].name,
       status: legacyItem.status === "need_to_buy" ? "need_to_buy" : "in_stock",
       memo: legacyItem.memo || "",
