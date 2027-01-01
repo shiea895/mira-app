@@ -407,7 +407,8 @@ function renderShoppingList() {
   // 1行に収まらない幅のときだけ、この2つの間で改行されるようにする
   const mainLabel = document.createElement("span");
   mainLabel.className = "finish-shopping-btn__part";
-  mainLabel.textContent = "買い物終了";
+  // チェックが0件のときは押せないので、次にすることを案内する文言にする
+  mainLabel.textContent = checkedForPurchase.size > 0 ? "買い物終了" : "買ったものにチェック";
   finishButton.replaceChildren(mainLabel);
   if (checkedForPurchase.size > 0) {
     const detailLabel = document.createElement("span");
