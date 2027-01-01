@@ -556,10 +556,11 @@ body {
   object-fit: cover;
 }
 
+/* 文字サイズ・色は他の項目名(.item-form__label)と揃えている */
 .item-form__icon-hint {
   margin: 8px 0 0;
-  font-size: 13px;
-  color: var(--color-text-faint);
+  font-size: 15px;
+  color: var(--color-text-secondary);
   text-align: center;
 }
 
