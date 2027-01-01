@@ -165,12 +165,21 @@ function renderItemList(itemsToRender) {
   const container = document.getElementById("item-list");
   container.innerHTML = "";
 
-  const grid = document.createElement("div");
-  grid.className = "item-grid";
-  for (const item of itemsToRender) {
-    grid.appendChild(renderItemTile(item));
+  // 3つずつ1段にまとめ、各段の下に棚板を敷いて棚のように見せる
+  const ITEMS_PER_SHELF = 3;
+  for (let i = 0; i < itemsToRender.length; i += ITEMS_PER_SHELF) {
+    const shelf = document.createElement("div");
+    shelf.className = "item-shelf";
+    const grid = document.createElement("div");
+    grid.className = "item-grid";
+    for (const item of itemsToRender.slice(i, i + ITEMS_PER_SHELF)) {
+      grid.appendChild(renderItemTile(item));
+    }
+    const board = document.createElement("div");
+    board.className = "item-shelf__board";
+    shelf.append(grid, board);
+    container.appendChild(shelf);
   }
-  container.appendChild(grid);
 }
 
 async function toggleItemStatus(item) {
