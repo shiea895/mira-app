@@ -462,15 +462,18 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  /* アイテム名とメモが詰まって読みづらくならないよう、間隔を広めに取る */
+  gap: 6px;
 }
 
 .shopping-item__name {
   font-size: 18px;
+  line-height: 1.3;
 }
 
 .shopping-item__memo {
   font-size: 14px;
+  line-height: 1.5;
   color: var(--color-text-soft);
 }
 
