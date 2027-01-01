@@ -199,6 +199,7 @@ function hideEditModeToast() {
 function setEditMode(value) {
   isEditMode = value;
   document.getElementById("edit-mode-btn").classList.toggle("is-active", isEditMode);
+  document.getElementById("screen-home").classList.toggle("is-edit-mode", isEditMode);
 
   const icon = document.getElementById("edit-mode-btn-icon");
   const label = document.getElementById("edit-mode-btn-label");
@@ -250,12 +251,19 @@ function renderItemTile(item) {
 
   iconWrap.append(icon, badge);
 
+  // メモがあるアイテムは、カテゴリバッジの右隣にメモアイコンを並べる
+  if (item.memo) {
+    const memoIndicator = document.createElement("span");
+    memoIndicator.className = "item-tile__memo-indicator material-symbols-rounded";
+    memoIndicator.textContent = "sticky_note_2";
+    iconWrap.appendChild(memoIndicator);
+  }
+
   const name = document.createElement("div");
   name.className = "item-tile__name";
+  // アイテム名のタップは編集モード中だけ使う(編集画面を開く)。通常時は何もしない
   name.addEventListener("click", () => {
-    handleTileZoneClick(item, () => {
-      if (item.memo) openMemoModal(item.name, item.memo);
-    });
+    handleTileZoneClick(item, () => {});
   });
 
   const nameText = document.createElement("span");
@@ -264,13 +272,6 @@ function renderItemTile(item) {
   nameText.title = item.name; // 省略表示時に長押し/ホバーで全文を確認できるように
 
   name.appendChild(nameText);
-
-  if (item.memo) {
-    const memoIndicator = document.createElement("span");
-    memoIndicator.className = "item-tile__memo-indicator material-symbols-rounded";
-    memoIndicator.textContent = "sticky_note_2";
-    name.appendChild(memoIndicator);
-  }
 
   tile.append(iconWrap, name);
   return tile;
@@ -349,9 +350,16 @@ function renderShoppingItemRow(item) {
   nameWrap.appendChild(name);
 
   if (item.memo) {
+    // メモの文の左にメモアイコンを付ける
     const memo = document.createElement("span");
     memo.className = "shopping-item__memo";
-    memo.textContent = item.memo;
+    const memoIcon = document.createElement("span");
+    memoIcon.className = "shopping-item__memo-icon material-symbols-rounded";
+    memoIcon.textContent = "sticky_note_2";
+    const memoText = document.createElement("span");
+    memoText.className = "shopping-item__memo-text";
+    memoText.textContent = item.memo;
+    memo.append(memoIcon, memoText);
     nameWrap.appendChild(memo);
   }
 
@@ -441,20 +449,6 @@ document.querySelectorAll(".bottom-nav__item[data-screen]").forEach((btn) => {
 });
 
 // メモ確認用モーダル
-function openMemoModal(itemName, memo) {
-  document.getElementById("memo-modal-title").textContent = itemName ? `${itemName}のメモ` : "アイテム名なしのメモ";
-  document.getElementById("memo-modal-text").textContent = memo;
-  document.getElementById("memo-modal-overlay").hidden = false;
-}
-
-function closeMemoModal() {
-  document.getElementById("memo-modal-overlay").hidden = true;
-}
-
-document.getElementById("memo-modal-close").addEventListener("click", closeMemoModal);
-document.getElementById("memo-modal-overlay").addEventListener("click", (event) => {
-  if (event.target.id === "memo-modal-overlay") closeMemoModal();
-});
 
 // アイテム保存時の入力チェック用モーダル(メモ確認モーダルと同じ形式)
 function openValidationModal() {
