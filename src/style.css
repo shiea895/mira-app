@@ -16,6 +16,9 @@
   --color-danger-border: #f3b4c0;
   --color-success-bg: #d8f6ee;
   --color-accent: #4cc9f0; /* 空色 */
+  --color-on-accent: #1d2a4a;
+  --color-strong: #1d2a4a; /* 紺のボタン(追加・保存・決定) */
+  --color-on-strong: #ffffff;
   --color-nav-bg: #1d2a4a;
   --color-nav-text: #9fb0d4;
   --color-nav-active: #7fd6c2;
@@ -34,7 +37,14 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* ページの外側(キャンバス)は白にする。スマホのブラウザは、画面下の
+   ◀●■(戻る・ホーム・タスク)のバーをこの色で塗るため */
+html {
+  background: var(--color-surface);
+}
+
 body {
+  min-height: 100vh;
   margin: 0;
   font-family: "BIZ UDPGothic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--color-bg);
@@ -149,6 +159,22 @@ body {
 }
 
 .home-toolbar__btn--secondary.is-active {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+/* 倉庫画面: 追加ボタンは紺、編集ボタンは空色(編集モード中はチェリー) */
+#add-item-btn {
+  background: var(--color-strong);
+  color: var(--color-on-strong);
+}
+
+#edit-mode-btn {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+#edit-mode-btn.is-active {
   background: var(--color-primary);
   color: #ffffff;
 }
@@ -273,9 +299,9 @@ body {
 }
 
 .category-tabs__item.is-active {
-  background: var(--color-primary);
+  background: var(--color-secondary);
   border-color: var(--color-border);
-  color: #ffffff;
+  color: var(--color-on-secondary);
 }
 
 /* アイテム一覧上部の操作ヒント。最も狭い幅(320px)でも1行に収まる長さにしている。
@@ -550,10 +576,12 @@ body {
   margin-bottom: 24px;
 }
 
+/* 画像未設定時の背景は白(「？」などの文字はチェリーのまま) */
 .item-form__icon-preview {
   width: 96px;
   font-size: 36px;
   padding: 0;
+  background: var(--color-surface);
   overflow: hidden;
   cursor: pointer;
 }
@@ -616,9 +644,9 @@ body {
 }
 
 .item-form__chip.is-selected {
-  background: var(--color-primary);
+  background: var(--color-secondary);
   border-color: var(--color-border);
-  color: #ffffff;
+  color: var(--color-on-secondary);
   font-weight: bold;
 }
 
@@ -633,8 +661,8 @@ body {
   padding: 14px;
   border: none;
   border-radius: 8px;
-  background: var(--color-primary);
-  color: #ffffff;
+  background: var(--color-strong);
+  color: var(--color-on-strong);
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
@@ -645,7 +673,7 @@ body {
   padding: 14px;
   border: none;
   border-radius: 8px;
-  background: var(--color-danger);
+  background: var(--color-primary);
   color: #ffffff;
   font-size: 15px;
   font-weight: bold;
@@ -659,10 +687,12 @@ body {
   margin-bottom: 20px;
 }
 
+/* 画像未設定時の背景は白(「？」などの文字はチェリーのまま) */
 .icon-picker__preview {
   width: 120px;
   font-size: 44px;
   overflow: hidden;
+  background: var(--color-surface);
 }
 
 .icon-picker__preview img {
@@ -704,8 +734,8 @@ body {
   margin-top: 6px;
   border: none;
   border-radius: 8px;
-  background: var(--color-primary);
-  color: #ffffff;
+  background: var(--color-strong);
+  color: var(--color-on-strong);
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
@@ -973,6 +1003,17 @@ body {
   flex: 1;
   min-width: 0;
   white-space: nowrap;
+}
+
+/* コピーボタンはミント、ログアウトボタンはチェリー */
+.home-toolbar__btn.family-screen__copy-btn {
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+.home-toolbar__btn--secondary.family-screen__logout-btn {
+  background: var(--color-primary);
+  color: #ffffff;
 }
 
 .family-screen__copy-btn {
