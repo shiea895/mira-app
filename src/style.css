@@ -22,6 +22,8 @@
 
 * {
   box-sizing: border-box;
+  /* スマホでタップした部分が一瞬水色に光る標準のハイライトを消す(全画面共通) */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
