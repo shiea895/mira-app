@@ -549,10 +549,30 @@ body {
   color: var(--color-text-faint);
 }
 
+/* 買い物終了ボタンの帯: 下部バーのすぐ上に固定。背景は白で、リストとは線で区切る */
+.finish-shopping-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--bottom-nav-height);
+  padding: 12px 16px;
+  background: #ffffff;
+  border-top: var(--border-width) solid var(--color-border);
+  z-index: 10;
+}
+
+.finish-shopping-bar[hidden] {
+  display: none;
+}
+
+/* リストの下に帯の高さ分の余白を足し、最後のアイテムが帯に隠れないようにする */
+#screen-shopping .app-main {
+  padding-bottom: calc(var(--bottom-nav-height) + var(--finish-bar-height, 0px) + 16px);
+}
+
 .finish-shopping-btn {
   width: 100%;
   padding: 14px;
-  margin-top: 16px;
   border: var(--border-width) solid var(--color-border);
   border-radius: 8px;
   background: var(--color-primary);

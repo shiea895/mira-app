@@ -378,13 +378,14 @@ function renderShoppingList() {
     shoppingItems.length > 0 ? `${shoppingItems.length}件` : "";
 
   const finishButton = document.getElementById("finish-shopping-btn");
+  const finishBar = document.getElementById("finish-shopping-bar");
 
   if (shoppingItems.length === 0) {
     const empty = document.createElement("p");
     empty.className = "shopping-list__empty";
     empty.textContent = "買うものはありません";
     container.appendChild(empty);
-    finishButton.hidden = true;
+    finishBar.hidden = true;
     return;
   }
 
@@ -400,7 +401,7 @@ function renderShoppingList() {
     }
   }
 
-  finishButton.hidden = false;
+  finishBar.hidden = false;
   finishButton.disabled = checkedForPurchase.size === 0;
   // 「買い物終了」と「（○件を在庫ありにする）」をそれぞれ折り返さないまとまりにし、
   // 1行に収まらない幅のときだけ、この2つの間で改行されるようにする
@@ -417,6 +418,13 @@ function renderShoppingList() {
 }
 
 document.getElementById("finish-shopping-btn").addEventListener("click", finishShopping);
+
+// 固定した買い物終了の帯の高さ(ボタンが2行になると高くなる)を、リスト下の余白に反映する。
+// こうしておくと、一番下のアイテムまでスクロールしても帯の下に隠れない
+new ResizeObserver(([entry]) => {
+  const height = entry.target.offsetHeight;
+  document.documentElement.style.setProperty("--finish-bar-height", `${height}px`);
+}).observe(document.getElementById("finish-shopping-bar"));
 
 // 画面遷移（下部ナビゲーション）
 function showScreen(screenId) {

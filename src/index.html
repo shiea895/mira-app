@@ -117,8 +117,12 @@
 
     <main class="app-main">
       <div id="shopping-list"></div>
-      <button id="finish-shopping-btn" class="finish-shopping-btn" type="button" hidden>買い物終了</button>
     </main>
+
+    <!-- 買い物終了ボタンは下部バーのすぐ上に固定し、リストをスクロールしても常に押せるようにする -->
+    <div id="finish-shopping-bar" class="finish-shopping-bar" hidden>
+      <button id="finish-shopping-btn" class="finish-shopping-btn" type="button">買い物終了</button>
+    </div>
 
     <nav class="bottom-nav">
       <button class="bottom-nav__item" type="button" data-screen="screen-home">
